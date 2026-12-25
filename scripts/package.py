@@ -7,12 +7,19 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'output'
 ASSETS = ['LICENSE.tab-out', 'manifest.json', 'index.html', 'app.js', 'background.js', 'dashboard.js', 'home.js', 'home.css', 'appearance.js', 'style.css', 'dashboard.css']
-ASSETS += [str(p.relative_to(ROOT)) for p in sorted((ROOT / 'icons').glob('*')) if p.is_file()]
+# ZIP 成员名统一使用正斜杠。在 Windows 上也要按同一格式生成清单，避免校验时路径分隔符不同。
+ASSETS += [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / 'icons').glob('*')) if p.is_file()]
 SOURCE = ASSETS + ['README.md', 'compose.yaml', '.env.example', '.gitignore', 'package.json', 'package-lock.json', 'agent/probe.py', 'scripts/package.py']
-SOURCE += [str(p.relative_to(ROOT)) for p in sorted((ROOT / 'server').glob('*.py'))]
+SOURCE += [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / 'server').glob('*.py'))]
 SOURCE += ['server/Dockerfile', 'server/requirements.txt', 'server/requirements.lock.txt', 'deploy/nginx.example.conf']
-SOURCE += [str(p.relative_to(ROOT)) for p in sorted((ROOT / 'tests').glob('*.cjs'))]
-SOURCE += ['docs/home.png']
+SOURCE += [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / 'tests').glob('*.cjs'))]
+# README 的截图只随源码包分发，扩展安装包仍然只包含运行文件。
+# 逐个列出已核对的示例图片，避免将开发期间截取的个人页面一起打包。
+SOURCE += [
+    'docs/home.png', 'docs/home-dark.png', 'docs/shortcuts.png', 'docs/tabs.png',
+    'docs/bookmarks-local.png', 'docs/bookmarks-cloud.png', 'docs/subscriptions.png',
+    'docs/subscription-editor.png', 'docs/servers.png', 'docs/settings.png',
+]
 
 
 def package(name, names):
