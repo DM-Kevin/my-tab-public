@@ -2,7 +2,11 @@
 
 **My Tab 是一款桌面 Chrome 新标签页扩展。** 按 `/` 搜索，打开收藏夹，或者把散落在多个窗口里的标签页按网站收好。需要在几台电脑之间共享常用网址、订阅账本和服务器状态时，可以接入自己的后台。
 
-[下载源码 ZIP](https://github.com/DM-Kevin/my-tab-public/archive/refs/heads/main.zip) · [安装扩展](#安装扩展) · [功能预览](#功能预览) · [部署后台](#部署后台) · [连接多台电脑](#连接多台电脑) · [常见问题](#常见问题)
+[**下载最新版 Chrome 扩展（ZIP）**](https://github.com/DM-Kevin/my-tab-public/releases/latest/download/my-tab-chrome.zip) · [安装步骤](#安装扩展) · [所有版本](https://github.com/DM-Kevin/my-tab-public/releases)
+
+解压后在 `chrome://extensions/` 打开 **开发者模式**，点击 **加载已解压的扩展程序**，选中包含 `manifest.json` 的文件夹。
+
+[功能预览](#功能预览) · [部署后台](#部署后台) · [连接多台电脑](#连接多台电脑) · [常见问题](#常见问题) · [下载完整源码](https://github.com/DM-Kevin/my-tab-public/archive/refs/heads/main.zip)
 
 ![My Tab 浅色首页，包含时钟、多引擎搜索、收藏夹、云端快捷方式和底部导航](docs/home.png)
 
@@ -16,24 +20,22 @@
 
 ## 安装扩展
 
-### 直接加载源码
+Windows、macOS 和 Linux 上的桌面 Chrome 都可以直接加载扩展包，无需安装 Python、Node.js 或 Docker。
 
-适合只想使用扩展的电脑。Windows、macOS 和 Linux 都可以用这一方法，无需安装 Python、Node.js 或 Docker。
-
-1. [下载 ZIP](https://github.com/DM-Kevin/my-tab-public/archive/refs/heads/main.zip) 并**完整解压**。把解压得到的 `my-tab-public-main` 文件夹移到长期保留的位置，例如「文档」下的 `MyTab`。
-2. 打开该文件夹，确认能直接看到 [manifest.json](manifest.json)、`index.html` 和 `icons`。如果只看见一个同名子文件夹，再进入一层。
+1. [下载最新版 my-tab-chrome.zip](https://github.com/DM-Kevin/my-tab-public/releases/latest/download/my-tab-chrome.zip)，**完整解压**到一个长期保留的文件夹，例如「文档」下的 `MyTab`。
+2. 打开该文件夹，确认能直接看到 `manifest.json`、`index.html` 和 `icons`。如果只看见一个同名子文件夹，再进入一层。
 3. 在 Chrome 地址栏输入 `chrome://extensions/`，打开右上角的 **开发者模式**，点击 **加载已解压的扩展程序**，选中上一步的文件夹。
 4. 按 Windows / Linux 的 `Ctrl+T` 或 macOS 的 `⌘T`。看到时钟、搜索框和底部导航就安装成功了。若 Chrome 询问是否保留新标签页更改，选择保留。
 
 首次点 **收藏夹** 时，Chrome 会询问是否允许访问书签。只用本机功能可以到这里结束。有关浏览器操作，可对照 [Chrome 加载本地扩展图解](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)。
 
 > [!TIP]
-> Chrome 会一直从选中的文件夹加载扩展，请保留它。部署后台时另取一份源码，将 `.env`、数据库、证书和探针配置留在扩展目录之外。
+> 安装后可以删除 ZIP，请保留解压后的文件夹。若直链无法下载，请在 [GitHub Releases](https://github.com/DM-Kevin/my-tab-public/releases/latest) 的 **Assets** 中选择 `my-tab-chrome.zip`。自建后台或参与开发时再下载[完整源码](https://github.com/DM-Kevin/my-tab-public/archive/refs/heads/main.zip)，将后台配置和数据保存在扩展目录之外。
 
 <details>
-<summary>可选 · 打包一个只含扩展运行文件的 ZIP，方便安装到其他电脑</summary>
+<summary>开发者可选 · 从源码自行打包</summary>
 
-用终端进入含 `scripts` 的源码根目录。打包只用 Python 3 标准库，下面两条命令按系统选一条。
+下载并解压[完整源码](https://github.com/DM-Kevin/my-tab-public/archive/refs/heads/main.zip)，用终端进入含 `scripts` 的源码根目录。打包只用 Python 3 标准库，下面两条命令按系统选一条。
 
 ```sh
 # macOS / Linux
@@ -47,7 +49,7 @@ py -3 scripts/package.py
 
 | 生成文件 | 用途 |
 | --- | --- |
-| `output/my-tab-dev.zip` | 发送到其他电脑，解压到固定目录后按上面第 3、4 步加载 |
+| `output/my-tab-dev.zip` | 精简扩展包，解压后直接加载。发布到 Releases 时统一命名为 `my-tab-chrome.zip`，以便沿用下载直链 |
 | `output/my-tab-source.zip` | 源码、后台、探针、测试和本说明的截图 |
 | `output/SHA256SUMS.txt` | 两个压缩包的 SHA-256 校验值 |
 
@@ -480,7 +482,7 @@ curl -fsS http://127.0.0.1:8765/api/health
 
 | 操作 | 步骤 |
 | --- | --- |
-| 更新扩展 | 下载新版本，按原安装方式更新**同一目录**的文件。在 `chrome://extensions/` 找到 My Tab，点重新加载，重新打开新标签页。无需卸载 |
+| 更新扩展 | [下载最新版扩展](https://github.com/DM-Kevin/my-tab-public/releases/latest/download/my-tab-chrome.zip)，解压并覆盖**原安装目录**中的扩展文件。在 `chrome://extensions/` 找到 My Tab，点重新加载，重新打开新标签页。无需卸载 |
 | 更新 Docker 后台 | 先备份，回到原部署目录。Git 安装执行 `git pull --ff-only`，ZIP 安装更新源码并保留原 `.env`。然后执行 `docker compose up -d --build --wait`，复查健康接口和业务数据 |
 | 修改账号或密码 | 在服务器编辑 `.env` 里的 `TAB_USERNAME` 或 `TAB_PASSWORD`，保留原主密钥。执行 `docker compose up -d --force-recreate --wait backend`，使用新密码登录后在设备列表撤销旧会话 |
 
