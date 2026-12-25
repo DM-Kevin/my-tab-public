@@ -1,0 +1,440 @@
+/* ============================================================
+   Tab Mission Control — Dashboard Styles
+   Extracted directly from mockup.html — do not modify unless
+   also updating the mockup. This is the approved design.
+   ============================================================ */
+
+:root {
+  --ink: #1a1613;
+  --paper: #f8f5f0;
+  --warm-gray: #e8e2da;
+  --muted: #9a918a;
+  --accent-amber: #c8713a;
+  --accent-sage: #5a7a62;
+  --accent-slate: #5a6b7a;
+  --accent-rose: #b35a5a;
+  --status-active: #3d7a4a;
+  --status-cooling: #b8892e;
+  --status-abandoned: #b35a5a;
+  --card-bg: #fffdf9;
+  --shadow: rgba(26, 22, 19, 0.06);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle paper texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 48px 32px 80px;
+}
+
+/* When the saved-for-later sidebar is open, expand the container
+   so the tab grid still has room for 2-3 columns */
+.container:has(.dashboard-columns) {
+  max-width: 1300px;
+}
+
+/* ---- Header ---- */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 48px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--warm-gray);
+}
+
+.header-left h1 {
+  font-family: 'Newsreader', serif;
+  font-weight: 300;
+  font-size: 28px;
+  letter-spacing: -0.5px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.header-left .date {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 400;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+/* ---- Toast notification ---- */
+.toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 12px 24px;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  z-index: 100;
+  opacity: 0;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.toast svg {
+  width: 16px;
+  height: 16px;
+  color: var(--status-active);
+}
+
+/* ---- Animations ---- */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+header { animation: fadeUp 0.5s ease both; }
+/* ---- Checklist items ---- */
+.deferred-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(154, 145, 138, 0.12);
+
+}
+
+.deferred-item:last-child {
+  border-bottom: none;
+}
+
+/* Custom checkbox */
+.deferred-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--warm-gray);
+  border-radius: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 1px;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.deferred-checkbox:hover {
+  border-color: var(--accent-sage);
+}
+
+.deferred-checkbox:checked {
+  background: var(--accent-sage);
+  border-color: var(--accent-sage);
+}
+
+/* Checkmark inside the checkbox */
+.deferred-checkbox:checked::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  width: 4px;
+  height: 8px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* Item content (title, domain, time) */
+.deferred-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.deferred-title {
+  font-size: 13px;
+  color: var(--ink);
+  text-decoration: none;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+
+.deferred-title:hover {
+  color: var(--accent-amber);
+}
+
+.deferred-meta {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+  display: flex;
+  gap: 8px;
+}
+
+/* Checked-off item — strikethrough + faded */
+.deferred-item.checked .deferred-title {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.deferred-item.checked .deferred-meta {
+  opacity: 0.5;
+}
+
+/* Dismiss (X) button */
+.deferred-dismiss {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 2px;
+  opacity: 0.3;
+  transition: opacity 0.15s, color 0.15s;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.deferred-dismiss svg {
+  width: 14px;
+  height: 14px;
+}
+
+.deferred-dismiss:hover {
+  opacity: 1;
+  color: var(--status-abandoned);
+}
+
+/* Slide-out animation for items being removed */
+.deferred-item.removing {
+  opacity: 0;
+  transform: translateX(20px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* ---- Empty state ---- */
+.deferred-empty {
+  font-size: 13px;
+  color: var(--muted);
+  font-style: italic;
+  padding: 24px 0;
+  text-align: center;
+}
+
+/* ---- Archive section ---- */
+.deferred-archive {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--warm-gray);
+}
+
+.archive-toggle {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  width: 100%;
+  text-align: left;
+  transition: color 0.15s;
+}
+
+.archive-toggle:hover {
+  color: var(--ink);
+}
+
+.archive-chevron {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.2s;
+}
+
+.archive-toggle.open .archive-chevron {
+  transform: rotate(180deg);
+}
+
+.archive-count {
+  font-size: 11px;
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+.archive-body {
+  padding-top: 12px;
+}
+
+.archive-search {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--warm-gray);
+  border-radius: 6px;
+  background: var(--card-bg);
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s;
+  margin-bottom: 12px;
+}
+
+.archive-search:focus {
+  border-color: var(--blue);
+}
+
+.archive-search::placeholder {
+  color: var(--muted);
+}
+
+/* Archive items are simpler — just title + domain + date */
+.archive-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(154, 145, 138, 0.08);
+}
+
+.archive-item:last-child {
+  border-bottom: none;
+}
+
+.archive-item-title {
+  font-size: 12px;
+  color: var(--muted);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+  transition: color 0.15s;
+}
+
+.archive-item-title:hover {
+  color: var(--ink);
+}
+
+.archive-item-date {
+  font-size: 10px;
+  color: var(--muted);
+  opacity: 0.6;
+  flex-shrink: 0;
+}
+
+/* 标签页沿用工作台主题变量。域名列表与稍后查看各自允许收窄，避免并排时撑破窗口。 */
+#dashboardColumns { display:flex; align-items:flex-start; gap:24px; }
+#dashboardColumns .active-section { min-width:0; flex:1; }
+#dashboardColumns .deferred-column { position:sticky; top:96px; max-height:calc(100vh - 120px); overflow:auto; scrollbar-width:thin; flex:none; width:clamp(226px,22vw,292px); border-inline-start:1px solid var(--warm-gray); padding:4px 5px 4px 22px; }
+#dashboardColumns .section-header { display:flex; align-items:baseline; flex-wrap:wrap; gap:12px; margin-bottom:18px; }
+#dashboardColumns .section-count { color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; }
+#dashboardColumns .deferred-column h2 { font-size:18px; }
+#dashboardColumns .deferred-title { font-size:14px; }
+#dashboardColumns .deferred-meta { margin-top:5px; font-size:12px; flex-wrap:wrap; overflow-wrap:anywhere; }
+#dashboardColumns .deferred-dismiss { margin:0; padding:6px; opacity:1; border-radius:7px; }
+#dashboardColumns .deferred-empty { font-style:normal; }
+#dashboardColumns .archive-toggle { font:inherit; font-size:14px; }
+#dashboardColumns .archive-search { font-family:inherit; font-size:13px; }
+#dashboardColumns .archive-item-date { font-size:12px; opacity:1; }
+#dashboardColumns :is(.deferred-title,.archive-item-title,.archive-toggle):hover { color:var(--blue); }
+#dashboardColumns :is(button, input, a), #tabOutDupeBanner button { scroll-margin-block:100px 32px; }
+#dashboardColumns :focus-visible, #tabOutDupeBanner :focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+#dashboardColumns button, #tabOutDupeBanner button { cursor:pointer; font-family:inherit; }
+#dashboardColumns svg, #tabOutDupeBanner svg { width:16px; height:16px; flex-shrink:0; }
+#tabOutDupeBanner, #tabOutDupeBanner .tab-cleanup-left, #dashboardColumns .tabs-tools, #dashboardColumns .tabs-search {
+  display:flex; align-items:center; gap:10px;
+}
+#tabOutDupeBanner { margin:0 0 16px; padding:10px 16px; justify-content:space-between; font-size:13px; color:var(--ink); border:1px solid var(--warm-gray); background:var(--card-bg); border-radius:12px; }
+#tabOutDupeBanner :is(.tab-cleanup-icon,.tab-cleanup-btn) { display:flex; color:var(--blue); }
+#dashboardColumns .tabs-tools { margin-bottom:18px; flex-wrap:wrap; }
+#dashboardColumns .tabs-search {
+  flex:1 1 210px; min-width:0; padding:0 12px; border:1px solid var(--warm-gray);
+  background:var(--soft); border-radius:10px; color:var(--muted);
+}
+#dashboardColumns .tabs-search:focus-within { border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft); }
+#tabsSearch { font:inherit; font-size:14px; height:38px; min-width:0; flex:1; color:var(--ink); border:none; background:none; }
+#dashboardColumns #tabsSearch:focus-visible { outline:none; }
+#tabsSearch::placeholder { color:var(--muted); }
+#tabsSearch::-webkit-search-cancel-button { display:none; }
+#clearTabsSearch, #dashboardColumns .page-chip-overflow { padding:6px 0; color:var(--blue); font-size:13px; border:0; background:none; }
+#dashboardColumns .action-btn, #tabOutDupeBanner .tab-cleanup-btn {
+  border:1px solid var(--warm-gray); border-radius:9px; padding:0 13px; min-height:40px;
+  color:var(--ink); background:var(--card-bg); font-size:13px; font-weight:500; white-space:nowrap;
+}
+#dashboardColumns .action-btn:hover, #tabOutDupeBanner .tab-cleanup-btn:hover { background:var(--blue-soft); color:var(--blue); }
+#dashboardColumns .tabs-tools .close-tabs { color:var(--error); }
+#dashboardColumns .close-tabs:hover, #dashboardColumns :is(.chip-close,.deferred-dismiss):hover { color:var(--error); background:color-mix(in srgb, var(--error) 9%, transparent); }
+
+/* 卡片按列自然排布，短列表无需为同一行的长列表预留大段空白。 */
+#openTabsMissions { columns:300px; column-gap:16px; }
+#openTabsMissions .mission-card {
+  break-inside:avoid; margin-bottom:16px; border:1px solid var(--warm-gray);
+  border-radius:14px; background:var(--card-bg); padding:15px;
+}
+#openTabsMissions .mission-top { display:flex; align-items:center; gap:11px; margin-bottom:10px; }
+#openTabsMissions .domain-mark { flex:none; width:36px; height:36px; border-radius:11px; display:grid; place-items:center; color:var(--blue); background:var(--blue-soft); font-size:17px; font-weight:650; }
+#openTabsMissions .mission-heading { flex:1; min-width:0; }
+#openTabsMissions .mission-heading :is(h3,small) { display:block; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
+#openTabsMissions h3 { font-size:15px; font-weight:650; }
+#openTabsMissions .mission-heading small { margin-top:3px; color:var(--muted); font-size:12px; }
+#openTabsMissions .open-tabs-badge { flex:none; color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; }
+#openTabsMissions .page-chip { display:flex; align-items:center; gap:8px; margin:0 -6px; padding-right:4px; border-radius:9px; }
+#openTabsMissions .page-chip:is(:hover,:focus-within) { background:var(--soft); }
+#openTabsMissions .chip-focus {
+  flex:1; min-width:0; align-self:stretch; display:flex; align-items:center; gap:5px;
+  min-height:38px; padding:7px 6px; border:0; background:none; color:var(--ink); font-size:14px; text-align:start; border-radius:8px;
+}
+#openTabsMissions .chip-focus:hover { color:var(--blue); }
+#openTabsMissions .chip-text { line-height:1.5; overflow-wrap:anywhere; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+#openTabsMissions .chip-dupe-badge { color:var(--accent-amber); font-size:12px; font-weight:600; }
+#openTabsMissions .chip-actions { display:flex; gap:2px; }
+#dashboardColumns .chip-action { display:grid; place-items:center; border:0; border-radius:7px; width:29px; height:29px; color:var(--muted); background:none; }
+#dashboardColumns .chip-save:hover { color:var(--blue); background:var(--blue-soft); }
+#openTabsMissions .actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; padding-top:10px; margin-top:9px; border-top:1px solid var(--warm-gray); }
+#openTabsMissions .actions button { font-size:12px; min-height:31px; padding:0 9px; }
+#openTabsMissions .actions button[data-action="dedup-keep-one"] { margin-inline-end:auto; color:var(--blue); background:var(--blue-soft); border-color:transparent; }
+#openTabsMissions .actions button[data-action="dedup-keep-one"]:hover { border-color:var(--blue); }
+#openTabsMissions .missions-empty-state { column-span:all; display:grid; justify-items:center; gap:10px; padding:56px 16px; color:var(--muted); font-size:14px; text-align:center; }
+#openTabsMissions .missions-empty-state strong { font-size:17px; color:var(--ink); }
+#openTabsMissions .missions-empty-state svg { width:28px; height:28px; }
+@media (max-width:820px) {
+  #dashboardColumns { flex-direction:column; }
+  #dashboardColumns :is(button,input,a) { scroll-margin-top:156px; }
+  #dashboardColumns .active-section { width:100%; }
+  #dashboardColumns .deferred-column { position:static; max-height:none; width:100%; padding:18px 0 0; border:0; border-top:1px solid var(--warm-gray); }
+}

@@ -1,0 +1,6 @@
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+cryptography>=44
+# 以下是本地测试所需依赖，FastAPI 的 TestClient 通过 HTTPX 模拟请求。
+httpx>=0.28,<1
+pytest>=8,<10

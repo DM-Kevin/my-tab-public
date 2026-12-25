@@ -1,0 +1,26 @@
+server/.venv/
+**/__pycache__/
+.pytest_cache/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.pem
+*.key
+*.sqlite*
+data/
+output/
+*.db*
+node_modules/
+
+# 本机探针配置、浏览器导出和证书备份可能含令牌、私人书签或设备信息。
+config.json
+my-tab-backup*.json
+*.p12
+*.pfx
+*.jks
+*.crt
+*.tar
+*.tar.gz
+*.zip
+backups/

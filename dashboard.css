@@ -1,0 +1,310 @@
+/* 工作台采用现有暖白底色，系统字体确保离线与不同电脑的一致性。 */
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif!important}.cloud-nav{display:flex;gap:8px;border-bottom:1px solid #dcded6;padding:22px 0;margin-bottom:20px;flex-wrap:wrap}.cloud-button{font:inherit;background:#f4f5ef;border:1px solid #d8ddce;border-radius:8px;padding:9px 15px;cursor:pointer;color:#344636}.cloud-button:hover,.cloud-button.active{background:#e3ebdc;border-color:#7b946c}.cloud-button.primary{background:#335c43;color:white}.cloud-button:disabled{opacity:.5;cursor:wait}.cloud-notice{font-size:13px;color:#675b42;min-height:24px;margin-bottom:10px}.cloud-panel h2{font-size:30px;font-weight:500;margin:12px 0}.cloud-panel h3{font-size:19px;margin:8px 0 15px}.cloud-muted{color:#7b8075;font-size:13px;line-height:1.7}.cloud-toolbar,.cloud-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 0}.cloud-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}.cloud-card{border:1px solid #dce0d4;border-radius:14px;padding:22px;background:#fffef9;overflow-wrap:anywhere}.cloud-card p{font-size:13px;line-height:1.8;margin:12px 0}.cloud-card a{color:#496b45;font-size:14px}.cloud-card.due{border-color:#d4aa6d}.cloud-price{font-size:23px;font-weight:500}.cloud-actions{margin-bottom:0}.cloud-actions button{padding:5px 10px;font-size:12px}.cloud-summary{padding:20px;border-radius:12px;background:#eaf0e4;margin:20px 0;line-height:1.8}.cloud-summary small{display:block;color:#68725f}.cloud-empty{padding:50px;color:#7b8075}.cloud-error{color:#a73728}.cloud-good{color:#327346}.cloud-form{max-width:540px;display:grid;gap:16px;margin:25px 0}.cloud-form label,.cloud-dialog label{display:grid;gap:7px;font-size:13px;color:#58604e}.cloud-panel input,.cloud-panel select,.cloud-dialog input,.cloud-dialog select,.cloud-dialog textarea{box-sizing:border-box;font:inherit;padding:10px;border:1px solid #cdd5c4;border-radius:7px;background:white;min-width:0}.cloud-dialog{border:1px solid #dce0d4;border-radius:16px;padding:28px;width:min(540px,90vw);max-height:85vh;overflow:auto;color:#33452e}.cloud-dialog::backdrop{background:#26362360}.cloud-dialog form{display:grid;gap:15px}.cloud-dialog textarea{width:100%;font-family:monospace}.cloud-dialog input[type=checkbox]{justify-self:start;width:18px;height:18px}.cloud-panel[hidden],#dashboardColumns[hidden]{display:none!important}.cloud-panel small{color:#767d6d}.cloud-panel input[type=search]{flex:1;min-width:160px}
+
+/* 收藏弹窗保持单列阅读顺序；长网址截断仅影响显示，完整内容保留在链接及 title。 */
+.bookmarks-dialog{margin:auto;width:min(1000px,calc(100vw - 64px));padding:24px;max-height:85vh;box-sizing:border-box}
+.bookmarks-header{display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid #dce0d4;padding-bottom:16px;margin-bottom:14px}
+.bookmarks-header h2{font-size:25px;font-weight:500;margin:0}
+.bookmarks-dialog .cloud-panel h2{font-size:20px}
+.bookmark-list{display:block;list-style:none;padding:0;margin:0;border-top:1px solid #e1e5da}
+.bookmark-row{display:flex;align-items:center;gap:22px;padding:17px 4px;border-bottom:1px solid #e1e5da;min-width:0}
+.bookmark-row:hover{background:#f1f4ec}
+.bookmark-main{flex:1;min-width:0;display:grid;gap:6px}
+.cloud-panel .bookmark-title{color:#496b45;font-size:15px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
+.bookmark-title:hover{text-decoration:underline}
+.bookmark-url{color:#7b8075;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bookmark-folder{flex:0 1 180px;color:#697960;font-size:12px;overflow-wrap:anywhere}
+.bookmark-row .cloud-actions{flex-shrink:0;margin:0;gap:6px}
+@media(max-width:720px){.bookmarks-dialog{margin:auto;width:calc(100vw - 32px);padding:18px}.bookmark-row{gap:12px;flex-wrap:wrap}.bookmark-main{flex-basis:65%}.bookmark-folder{flex-basis:25%}}
+
+/* 工作台统一使用中性色面板、清晰边界与绿色指标。系统切换外观时 CSS 会立即重算。 */
+:root{
+  color-scheme:light;--paper:#f7f8f7;--card-bg:#fff;--soft:#f5f6f5;--ink:#202422;--muted:#656e68;
+  --warm-gray:#dce1dd;--accent-sage:#278254;--green:#12845a;--selected:#e7f3eb;
+  --blue:#1964a9;--blue-soft:#e6f2ff;--track:#e9ecea;--error:#b23535;--accent-amber:#986428;
+  --wallpaper:none
+}
+@media(prefers-color-scheme:dark){
+  :root{color-scheme:dark;--paper:#111412;--card-bg:#1b1f1d;--soft:#242a26;--ink:#eef1ee;--muted:#afb9b1;
+    --warm-gray:#3b443e;--green:#72d49c;--accent-sage:#70c295;--selected:#263e30;
+    --blue:#90c6ff;--blue-soft:#253c52;--track:#374038;--error:#ff9e98;--accent-amber:#dbab71;
+    --status-active:#80d99c;--status-cooling:#e2bd6c;--status-abandoned:#f09f9f}
+}
+body{background:var(--paper);color:var(--ink)}
+body::before{display:none}
+@media(prefers-color-scheme:light){body::before{display:block;background:var(--wallpaper) center/cover no-repeat}}
+.container:has(.dashboard-columns){max-width:1232px;padding:22px clamp(16px,3vw,42px) 54px}
+.workspace-header,.cloud-panel:not([hidden]),.dashboard-columns:not([hidden]){
+  border:1px solid var(--warm-gray);border-radius:13px;background:var(--card-bg);box-shadow:0 1px 3px var(--shadow)}
+.workspace-header{align-items:center;gap:24px;padding:13px 20px;margin:0 0 16px;flex-wrap:wrap}
+.brand{font-size:23px;letter-spacing:-1px;font-weight:760;display:flex;align-items:center;gap:9px;white-space:nowrap}
+.brand-mark{width:25px;height:25px;border:6px solid var(--ink);border-right-width:9px;border-radius:7px;transform:rotate(-6deg)}
+.workspace-header .date{color:var(--muted);font-size:12px;margin-inline-start:auto}
+.cloud-nav{padding:0;margin:0;border:0;gap:4px;align-items:center}
+.cloud-nav .cloud-button{border-color:transparent;background:transparent;padding:8px 11px;white-space:nowrap}
+.cloud-nav .cloud-button.active{background:var(--selected);color:var(--green)}
+.cloud-button{font-size:13px;font-weight:500;padding:8px 12px;color:var(--ink);background:var(--soft);border-color:var(--warm-gray)}
+.cloud-button:hover,.cloud-button.active{background:var(--selected);border-color:var(--warm-gray)}
+.cloud-button.primary{background:var(--ink);color:var(--card-bg);border-color:var(--ink)}
+.cloud-button:disabled{cursor:default}
+.cloud-notice{min-height:0;color:var(--muted);margin:8px 0;font-size:12px}
+.cloud-notice:empty{display:none}
+.dashboard-columns:not([hidden]),.cloud-panel:not([hidden]){padding:clamp(16px,2.3vw,30px)}
+.cloud-panel h2,.section-header h2{line-height:1.35;font-family:inherit;font-style:normal;color:var(--ink);font-size:23px;font-weight:650;letter-spacing:-.5px;margin:0}
+.cloud-panel h3{font-size:16px;color:var(--ink)}
+.cloud-muted,.cloud-panel small,.cloud-dialog label,.cloud-form label,.bookmark-url,.bookmark-folder,.cloud-summary small{color:var(--muted)}
+.cloud-panel input,.cloud-dialog input,.cloud-panel select,.cloud-dialog select,.cloud-dialog textarea{background:var(--soft);color:var(--ink);border-color:var(--warm-gray)}
+.cloud-card,.cloud-dialog{background:var(--card-bg);color:var(--ink);border-color:var(--warm-gray)}
+.cloud-dialog{margin:auto}
+.cloud-card{padding:18px;min-width:0}
+.cloud-card.due{border-inline-start:3px solid var(--accent-amber)}
+.cloud-card a,.cloud-panel .bookmark-title,.wallpaper-settings a{color:var(--ink)}
+.cloud-good{color:var(--green)}.cloud-error{color:var(--error)}.cloud-summary{background:var(--soft)}
+.cloud-toolbar{gap:8px}.cloud-summary{border:1px solid var(--warm-gray);border-radius:10px}
+
+.traffic{display:grid;gap:14px}
+
+.traffic strong{display:block;font-size:clamp(18px,2vw,25px);letter-spacing:-.7px}
+
+.server-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.server-card{padding:16px 19px;border-radius:12px}
+.server-card h3{margin:0 0 5px}.server-card>.cloud-good,.server-card>.cloud-muted{margin:5px 0}
+.server-specs{margin-top:14px}
+.server-specs h4{margin:0 0 6px;font-size:14px}
+.server-specs dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0;font-size:13px}
+.server-specs dt{color:var(--muted)}
+.server-specs dd{margin:0;overflow-wrap:anywhere}
+.server-card>.cloud-good::before{content:'';display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:var(--green)}
+.traffic{grid-template-columns:1fr 1fr;border-block:1px solid var(--warm-gray);padding:13px 0;margin:12px 0}
+.server-details{display:grid;gap:8px;margin:10px 0 16px}.server-details p{margin:3px 0}
+.metric-line{display:grid;align-items:center;grid-template-columns:3em 4em minmax(30px,1fr);gap:10px;font-size:13px}
+.metric-line strong{font-weight:550;text-align:right;font-variant-numeric:tabular-nums}
+.metric-line progress{width:100%;height:8px;border:0;appearance:none}
+.metric-line progress::-webkit-progress-bar{background:var(--track);border-radius:20px}
+.metric-line progress::-webkit-progress-value{background:#20a567;border-radius:20px}
+.metric-line .warning::-webkit-progress-value{background:#e8a521}.metric-line .critical::-webkit-progress-value{background:#e15555}
+.bookmarks-dialog{width:min(1040px,94vw);padding:0;border-radius:15px;max-height:88vh}
+.bookmarks-header{margin:0;padding:12px 18px;border-color:var(--warm-gray)}.bookmarks-header h2{font-family:inherit;font-size:17px;font-weight:650}
+.bookmarks-dialog .cloud-panel{border:0;box-shadow:none;padding:15px;border-radius:0}
+.bookmarks-dialog .cloud-panel:has(.library){padding:0}
+.bookmarks-dialog .cloud-notice:not(:empty){padding:4px 16px}
+.library{display:grid;grid-template-columns:minmax(170px,24%) minmax(0,1fr);height:min(65vh,630px)}
+.library-side,.library-main{min-height:0;display:flex;flex-direction:column;min-width:0}
+.library-side{padding:12px;border-right:1px solid var(--warm-gray);gap:8px}
+.library-side input[type=search]{width:100%;min-width:0;flex:none}
+.library-folders,.library .bookmark-list{overflow:auto}
+.library-folder{display:flex;align-items:center;gap:7px;padding:8px;width:100%;border:0;background:none;color:var(--ink);border-radius:7px;cursor:pointer;text-align:start}
+.library-folder::before{content:'';width:14px;height:10px;flex:none;border:1.5px solid currentColor;border-radius:3px;box-shadow:-2px -3px 0 -2px currentColor}
+.library-folder span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.library-folder[aria-pressed=true]{color:var(--blue);background:var(--blue-soft)}
+.library-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 14px;border-bottom:1px solid var(--warm-gray)}
+.library-tools label{display:flex;align-items:center;gap:5px}.library-tools input:not([type=checkbox]){max-width:155px}
+.library-tools .cloud-button,.library-tools select{font-size:12px;padding:6px 8px}
+.library-tools .cloud-button:last-child{margin-inline-start:auto}
+.library .bookmark-list{margin:0;padding:4px 10px;border:0;flex:1}
+.bookmark-list,.bookmark-row,.bookmarks-header{border-color:var(--warm-gray)}
+.bookmark-row{gap:12px;padding:10px}.bookmark-row:hover{background:var(--soft)}
+.library .bookmark-row{border:0;flex-wrap:nowrap}.library .bookmark-folder{display:none}
+.bookmark-main{gap:2px}.site-mark{font-size:18px;color:var(--muted)}.bookmark-url{color:var(--muted)}
+.wallpaper-settings{border-bottom:1px solid var(--warm-gray);padding-bottom:16px;margin-bottom:22px}
+.wallpaper-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.wallpaper-choice{display:grid;gap:5px;padding:5px 5px 8px;cursor:pointer;background:var(--soft);color:var(--ink);border:1px solid var(--warm-gray);border-radius:9px}
+.wallpaper-choice img{width:100%;aspect-ratio:16/8;object-fit:cover;border-radius:5px}.wallpaper-settings a{font-size:12px}
+.cloud-panel [hidden]{display:none!important}
+@media(max-width:760px){.server-grid{grid-template-columns:1fr}.workspace-header{gap:9px}.workspace-header .date{display:none}.library{grid-template-columns:145px minmax(0,1fr)}.wallpaper-choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.library-tools.cloud-toolbar{margin:0}
+.server-menu{position:relative;float:right;z-index:1}
+.server-menu summary{list-style:none;font-size:20px;line-height:18px;letter-spacing:1px;cursor:pointer;padding:3px 7px;color:var(--muted);border-radius:5px}
+.server-menu summary:hover,.server-menu[open] summary{background:var(--soft);color:var(--ink)}
+.server-controls{position:absolute;right:0;top:100%;width:max-content;max-width:200px;padding:7px;display:grid;gap:4px;background:var(--card-bg);border:1px solid var(--warm-gray);border-radius:8px;box-shadow:0 5px 22px var(--shadow)}
+.server-controls .cloud-actions{display:grid;gap:4px;margin:0}.server-controls button{text-align:start}
+
+/* 每个币种独立一行，小窗口让实付与补录提示自然换行。 */
+.ledger-total{display:flex;align-items:baseline;gap:4px 24px;flex-wrap:wrap;padding-bottom:9px;font-variant-numeric:tabular-nums}
+.ledger-total strong{font-size:19px;color:var(--green)}
+.ledger-paid{font-size:14px;margin-top:8px;font-variant-numeric:tabular-nums}
+
+/* 收藏夹的来源与目录分开控制，切换来源后工具栏位置保持一致。 */
+.bookmarks-dialog .bookmarks-header{gap:18px;padding:13px 20px}
+.bookmarks-dialog .library-sources{display:flex;gap:3px;padding:3px;border-radius:10px;background:var(--soft)}
+.bookmarks-dialog .library-sources button{padding:6px 14px;border:1px solid transparent;background:transparent;color:var(--muted);transition:none}
+.bookmarks-dialog .library-sources button[aria-pressed=true]{background:var(--card-bg);border-color:var(--warm-gray);color:var(--blue);font-weight:600;box-shadow:0 1px 2px #1329460c}
+.bookmarks-dialog .library input::placeholder{color:var(--muted)}
+.bookmarks-dialog .library-close,.bookmarks-dialog .library-clear{display:grid;place-items:center;padding:0;width:30px;height:30px;border:none;border-radius:8px;color:var(--muted);background:transparent;cursor:pointer;font:22px/1 system-ui}
+.bookmarks-dialog .library-close{margin-inline-start:auto}
+.bookmarks-dialog .library-close:hover,.bookmarks-dialog .library-clear:hover{color:var(--ink);background:var(--soft)}
+.bookmarks-dialog .library-side{background:color-mix(in srgb,var(--blue-soft) 18%,var(--card-bg));gap:12px;padding:14px 10px}
+.bookmarks-dialog .library-search{position:relative;margin:0 4px}
+.bookmarks-dialog .library-search input[type=search]{background:var(--card-bg);padding:10px 28px 10px 32px;font-size:13px}
+.bookmarks-dialog .library-search>.ui-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted);width:16px;height:16px}
+.bookmarks-dialog .library-clear .ui-icon{width:16px;height:16px}
+.bookmarks-dialog .library-folder::before{display:none}
+.bookmarks-dialog .library-folder .ui-icon,.bookmarks-dialog .library-close .ui-icon{width:18px;height:18px;flex:none}
+.bookmarks-dialog .library-search input::-webkit-search-cancel-button{display:none}
+.bookmarks-dialog .library-clear{position:absolute;inset:50% 4px auto auto;transform:translateY(-50%);width:24px;height:24px;font-size:18px}
+.bookmarks-dialog .library-clear[hidden]{display:none}
+.bookmarks-dialog .library-folder{min-height:38px;font-size:14px;gap:10px;margin-bottom:2px;border-radius:9px}
+.bookmarks-dialog .library-folder:first-child{margin-bottom:8px}
+.bookmarks-dialog .library-folder[aria-pressed=false]:hover,.bookmarks-dialog .bookmark-row:hover{background:var(--soft)}
+.bookmarks-dialog .library-folder[aria-pressed=true]{font-weight:600;box-shadow:inset 3px 0 var(--blue)}
+.bookmarks-dialog .library-folder[aria-pressed=true] small,.bookmarks-dialog .library-selected{color:var(--blue)}
+.bookmarks-dialog .library-folder small,.bookmarks-dialog .library-tools small{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bookmarks-dialog .library-tools{min-height:65px;gap:8px;padding:12px 18px}
+.bookmarks-dialog .library-tools .library-path{flex:0 1 auto;min-width:62px;max-width:50%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.bookmarks-dialog .library-tools .library-path+small{margin-inline-end:auto}
+.bookmarks-dialog .library-tools .cloud-button:last-child{margin-inline-start:0}
+.bookmarks-dialog .library-tools label{white-space:nowrap}
+.bookmarks-dialog .library-tools .cloud-button,.bookmarks-dialog .library .library-tools select,.bookmarks-dialog .library-tools input:not([type=checkbox]){padding:7px 10px;font-size:13px}
+.bookmarks-dialog input[type=checkbox]{width:16px;height:16px;accent-color:var(--blue);cursor:pointer}
+.bookmarks-dialog .library-folders,.bookmarks-dialog .bookmark-list{scrollbar-width:thin;overscroll-behavior:contain}
+.bookmarks-dialog .library .bookmark-list{padding:6px 9px}
+.bookmarks-dialog .bookmark-list .bookmark-row{padding:11px 10px;border-radius:9px;gap:13px}
+.bookmarks-dialog .bookmark-row:has(input:checked){background:var(--blue-soft)}
+.bookmarks-dialog .bookmark-main{gap:3px;line-height:1.4}
+.bookmarks-dialog .bookmark-title{font-weight:550}
+.bookmarks-dialog .bookmark-title:hover{color:var(--blue)}
+.bookmarks-dialog .bookmark-row .site-mark{width:18px;height:18px;flex:none;color:var(--muted)}
+.bookmarks-dialog .library-empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:12% 6%;font-size:13px;color:var(--muted)}
+.bookmarks-dialog .library-empty strong{color:var(--ink);font-weight:600;font-size:16px}
+.bookmarks-dialog :is(button,a,input,select):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.bookmarks-dialog .library-folder:focus-visible{outline-offset:-2px}
+
+/* 统一工作台的色板与控件，深色沿用同一套层次，保留绿色正常状态和橙红色风险提示。 */
+:root{
+  --paper:#f4f7fb;--card-bg:#fff;--soft:#f6f8fc;--ink:#172842;--muted:#596b83;
+  --warm-gray:#dfe6f0;--green:#087958;--selected:#ecf3ff;--blue:#225fc7;--blue-soft:#e9f1ff;
+  --track:#eaf0f7;--error:#bb3747;--accent-amber:#a85c14;--shadow:rgba(24,47,81,.048);
+  --primary:#2966db;--primary-hover:#1e52b1;--risk-bg:#fff3df;--expired-bg:#ffebee;
+  accent-color:var(--primary);scroll-padding-top:96px
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --paper:#0f1724;--card-bg:#182337;--soft:#202f45;--ink:#eef5ff;--muted:#afc0d8;
+    --warm-gray:#304158;--green:#68d6b0;--selected:#263954;--blue:#97bdff;--blue-soft:#233c61;
+    --track:#304157;--error:#ff9ba7;--accent-amber:#ffc074;--shadow:rgba(0,0,0,.16);
+    --risk-bg:#483421;--expired-bg:#4d2a38
+  }
+}
+body{font-size:14px;line-height:1.5}
+.ui-icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.cloud-button{font:inherit;font-size:13px;font-weight:530;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:9px;line-height:20px;transition:background .15s,color .15s,border-color .15s}
+.cloud-button:hover:not(:disabled){color:var(--blue)}
+.cloud-button.primary{background:var(--primary);color:#fff;border-color:transparent}
+.cloud-button.primary:hover:not(:disabled){color:#fff;background:var(--primary-hover)}
+.cloud-button:disabled{opacity:.54;cursor:not-allowed}
+:is(button,a,input,textarea,select,summary):focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+:is(.cloud-panel,.cloud-dialog) :is(input,textarea,select):not([type=checkbox]){font:inherit;font-size:14px;padding:9px 12px;border-radius:9px;line-height:20px}
+:is(.cloud-panel,.cloud-dialog) select{cursor:pointer}
+.cloud-dialog [hidden]{display:none!important}
+.cloud-dialog:not(.bookmarks-dialog){padding:0 24px 20px;max-height:92dvh;box-shadow:0 20px 68px #0d224136}
+.cloud-dialog::backdrop{background:#0e203c55;backdrop-filter:blur(5px)}
+.dialog-top{position:sticky;top:0;z-index:2;padding:19px 0 15px;display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--card-bg)}
+.dialog-top h2{font-size:20px;overflow-wrap:anywhere}
+.dialog-close{background:var(--soft);border:0;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;color:var(--muted);cursor:pointer;flex:none}
+.dialog-close:hover{background:var(--blue-soft);color:var(--blue)}
+.cloud-dialog label,.cloud-form label{min-width:0;color:var(--ink);font-weight:520}
+.cloud-dialog label:has(input[type=checkbox]){display:flex;align-items:center;cursor:pointer}
+.cloud-dialog .cloud-error:empty{display:none}
+.cloud-dialog .cloud-error{overflow-wrap:anywhere}
+.cloud-dialog .record-form,.cloud-dialog .compact-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.compact-form>:not(button),.record-form>:not(label),.record-form label:has([name=url],[name=notes],[name=checkUrl]){grid-column:1/-1}
+.form-buttons{position:sticky;bottom:-20px;display:flex;justify-content:flex-end;gap:9px;padding:15px 0 18px;margin-bottom:-19px;background:var(--card-bg);border-top:1px solid var(--warm-gray)}
+.form-buttons button{min-width:86px}
+.cloud-dialog small,.cloud-empty{color:var(--muted)}
+.cloud-panel .connect-prompt{text-align:center;padding:10vh 16px;background:var(--card-bg);border:1px solid var(--warm-gray);border-radius:16px}
+.connect-prompt .ui-icon{width:48px;height:48px;color:var(--blue);margin-bottom:14px}
+.connect-prompt p{margin:8px 0 20px}
+@media(max-width:570px){.cloud-dialog .record-form{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* 列表页用同一行组织页面标题、刷新与新增，工具条专注搜索和筛选。 */
+.container>.cloud-panel:not([hidden]){padding:0;border:0;box-shadow:none;background:transparent}
+body:not([data-view=home])::before{background-color:var(--paper);opacity:.07}
+.container>.cloud-notice:not(:empty){margin:-6px 0 12px;overflow-wrap:anywhere}
+.page-title{display:flex;align-items:center;gap:10px;margin:0 0 18px;flex-wrap:wrap}
+.page-title>div{margin-right:auto}
+.page-title h2{font-size:26px;margin-bottom:4px}
+.page-title button{background:var(--card-bg)}
+.page-title .primary{background:var(--primary)}
+.list-tools{margin:18px 0 14px;gap:10px}
+.list-tools small{font-variant-numeric:tabular-nums}
+.list-search{position:relative;flex:1;min-width:190px}
+.list-search .ui-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted)}
+.cloud-panel .list-tools .list-search input[type=search]{width:100%;padding-left:40px;background:var(--card-bg)}
+.cloud-panel .list-tools select:not([type=checkbox]){height:40px;min-width:130px;background:var(--card-bg)}
+.cloud-grid{gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.cloud-grid>.cloud-empty{grid-column:1/-1;text-align:center;background:var(--card-bg);border-radius:14px;border:1px dashed var(--warm-gray)}
+.cloud-grid .cloud-card,.settings-grid>section,.ledger-total{border:1px solid var(--warm-gray);box-shadow:0 2px 5px var(--shadow);border-radius:15px;background:var(--card-bg)}
+.cloud-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));padding:0;margin:0;gap:14px;border:0;background:none}
+.ledger-total{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:16px 20px;overflow-wrap:anywhere}
+.ledger-total strong{color:var(--blue);font-size:20px;letter-spacing:-.4px}
+.ledger-total:nth-child(even) strong{color:var(--green)}
+.ledger-total>div{grid-column:1/-1;color:var(--muted);font-size:14px}
+.ledger-total small,.due-badge{font-size:12px;background:var(--soft);padding:4px 9px;border-radius:8px;color:var(--muted);line-height:18px}
+.cloud-panel .pending{background:var(--risk-bg);color:var(--accent-amber)}
+.cloud-panel .expired{background:var(--expired-bg);color:var(--error)}
+.ledger-grid .cloud-card{display:flex;flex-direction:column;padding:19px 20px 14px}
+.item-head{display:flex;gap:10px;align-items:center}
+.item-title{flex:1;min-width:0}
+.item-title h3{font-size:16px;line-height:1.35;margin:0 0 2px;letter-spacing:-.1px}
+.item-mark{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:var(--blue-soft);color:var(--blue);font-weight:670;font-size:18px}
+.ledger-grid .cloud-card:nth-child(3n+2) .item-mark{background:color-mix(in srgb,var(--green) 11%,var(--card-bg));color:var(--green)}
+.cloud-price{font-size:22px;font-weight:640;letter-spacing:-.3px;margin:17px 0 3px;font-variant-numeric:tabular-nums}
+.cloud-price span{font-size:14px;font-weight:450;letter-spacing:0;color:var(--muted)}
+.ledger-paid{margin:0 0 4px;font-size:13px}
+.ledger-grid .cloud-card>small{margin-bottom:2px}
+.ledger-grid .cloud-card>a,.server-card>a{color:var(--blue);margin-top:6px;font-size:13px}
+.ledger-grid .cloud-actions{gap:6px;margin-top:auto;padding-top:20px}
+.ledger-grid .cloud-actions button{padding:5px 10px;font-size:13px;border-color:transparent;background:transparent;color:var(--muted)}
+.ledger-grid .cloud-actions button:first-child{color:var(--blue);background:var(--blue-soft);margin-right:auto}
+.ledger-grid .cloud-actions button:hover:not(:disabled){background:var(--selected)}
+.ledger-grid .cloud-actions button:last-child:hover:not(:disabled),.server-controls .cloud-actions button:last-child:hover{background:var(--expired-bg);color:var(--error)}
+
+.server-card h3{display:flex;align-items:center;gap:9px;margin:0;font-size:17px}
+.server-card h3 svg{color:var(--blue);width:21px;height:21px}
+
+.traffic strong{font-variant-numeric:tabular-nums;font-size:22px;letter-spacing:-.3px}
+
+.server-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.server-card{padding:20px}
+.server-card h3 small{font-size:12px;font-weight:450}
+.server-card>p{margin-block:6px}
+.server-card .traffic{margin:13px 0 17px}
+.traffic small .ui-icon{width:15px;height:15px;margin-right:4px;color:var(--blue)}
+.traffic div+div small .ui-icon{color:var(--green)}
+.server-specs{border-top:1px solid var(--warm-gray);padding-top:14px}
+.server-specs dl{gap:5px 22px}
+.server-specs h4{margin-bottom:10px}
+.server-menu summary{padding:5px 9px}
+.server-controls{z-index:2;top:calc(100% + 4px)}
+.server-controls button{justify-content:flex-start}
+.server-details{gap:10px}
+.server-details p{color:var(--muted)}
+/* 设置页按任务分区，账号凭据始终只出现在连接表单中。 */
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.settings-grid>section{margin:0;padding:22px;min-width:0;overflow-wrap:anywhere}
+.settings-grid h2{font-size:19px;margin-bottom:7px}
+.settings-grid .cloud-form{gap:12px;margin:16px 0}
+.settings-grid .cloud-form label{gap:5px}
+.settings-grid .settings-actions,.session-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.session-row{justify-content:space-between}
+.session-row p{overflow-wrap:anywhere}
+.settings-grid input[type=file]{display:block;margin:15px 0;max-width:100%}
+.wallpaper-settings:has([aria-expanded=true]){grid-column:1/-1}
+.wallpaper-preview{aspect-ratio:2/1;border-radius:12px;margin-top:18px;background:url('icons/home-dawn.svg') center/100% 100% no-repeat}
+.wallpaper-settings:has([aria-expanded=true]) .wallpaper-preview{display:none}
+.wallpaper-settings .cloud-toolbar{margin:16px 0 10px}
+.wallpaper-settings a{color:var(--blue)}
+@media(prefers-color-scheme:light){.custom-wallpaper .wallpaper-preview{background:var(--wallpaper) center/cover}}
+@media(prefers-color-scheme:dark){.wallpaper-preview{background-image:url('icons/home-night.svg')}}
+@media(max-width:990px){.ledger-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.settings-grid,.server-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.ledger-grid{grid-template-columns:minmax(0,1fr)}.page-title>div{width:100%}}
+.record-flags{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px}
+.record-flags input{order:-1;cursor:pointer}
+.record-flags label:has(:disabled){color:var(--muted)}
+
+/* 云端备份横跨设置面板，窄窗口允许操作按钮自然换行。 */
+.settings-grid .backup-settings{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.backup-settings h2{width:100%;margin:0}
+.settings-grid .backup-settings input[type=file]{flex:1;min-width:210px;margin:0}

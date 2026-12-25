@@ -1,0 +1,20 @@
+services:
+  backend:
+    build: ./server
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      TAB_USERNAME: ${TAB_USERNAME:-admin}
+      TAB_MONITOR_ALLOW_CIDRS: ${TAB_MONITOR_ALLOW_CIDRS:-}
+      TAB_PASSWORD: ${TAB_PASSWORD:?请设置登录密码}
+      TAB_MASTER_KEY: ${TAB_MASTER_KEY:?请设置加密主密钥}
+    volumes:
+      - dashboard-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+volumes:
+  dashboard-data:

@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 1000" preserveAspectRatio="none">
+  <title>清晨的山湖</title>
+  <defs>
+    <!-- 把暖色留在日出附近，中间的天空保持明亮，给时钟、搜索框和快捷方式留出空间。 -->
+    <linearGradient id="sky" x2=".14" y2="1">
+      <stop stop-color="#9ecbe8"/>
+      <stop offset=".36" stop-color="#cbe6f7"/>
+      <stop offset=".67" stop-color="#fff0dd"/>
+      <stop offset=".82" stop-color="#f8d8bd"/>
+    </linearGradient>
+    <radialGradient id="sunrise">
+      <stop stop-color="#fffddd"/>
+      <stop offset=".25" stop-color="#ffeac7" stop-opacity=".94"/>
+      <stop offset=".61" stop-color="#ffe8cc" stop-opacity=".44"/>
+      <stop offset="1" stop-color="#ffeccf" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#fffef5"/><stop offset="1" stop-color="#fff6cc"/>
+    </linearGradient>
+    <linearGradient id="cirrus" x2="1" y2=".08">
+      <stop stop-color="#fff8ef" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#fffdf7" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="blueIce" x1=".1" y1=".07" x2=".35" y2=".93">
+      <stop stop-color="#769cc6"/><stop offset=".48" stop-color="#a6c0d9"/>
+      <stop offset="1" stop-color="#e8e3de"/>
+    </linearGradient>
+    <linearGradient id="snow" x1=".42" y1="0" x2=".58" y2=".98">
+      <stop stop-color="#fff5e0"/><stop offset=".45" stop-color="#f6e2d9"/>
+      <stop offset="1" stop-color="#e8e9e9" stop-opacity=".33"/>
+    </linearGradient>
+    <linearGradient id="moraine" x2=".09" y2="1">
+      <stop stop-color="#5f8ebb"/><stop offset=".76" stop-color="#a0bbc9"/>
+      <stop offset="1" stop-color="#c9d6d3"/>
+    </linearGradient>
+    <linearGradient id="haze" x2=".06" y2="1">
+      <stop stop-color="#96b3c8"/><stop offset="1" stop-color="#f8e7d2"/>
+    </linearGradient>
+    <linearGradient id="pineShade" x2="0" y2="1">
+      <stop stop-color="#265e82"/><stop offset="1" stop-color="#78a5b1"/>
+    </linearGradient>
+    <linearGradient id="basin" x2="0" y2="1">
+      <stop stop-color="#b3cfd0"/><stop offset=".5" stop-color="#8cbcc8"/><stop offset="1" stop-color="#639fbf"/>
+    </linearGradient>
+    <radialGradient id="daybreak">
+      <stop stop-color="#fff6db" stop-opacity=".98"/>
+      <stop offset=".36" stop-color="#fce5cd" stop-opacity=".62"/>
+      <stop offset="1" stop-color="#ffddc8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#fce7d5"/><stop offset=".15" stop-color="#dbe3df" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#427994" stop-opacity=".19"/>
+    </linearGradient>
+    <linearGradient id="shore" x1=".27" y1=".97" x2=".4" y2="0">
+      <stop stop-color="#174462"/><stop offset="1" stop-color="#235e78"/>
+    </linearGradient>
+
+    <!-- 云边只保留轻微亮线。远山缺口和枝条轮廓均为本地路径，缩放时不需要滤镜或位图。 -->
+    <g id="cloud">
+      <path d="M-30 15Q32-25 86-6C100-3 121-22 151-9Q172-14 203 3C237 3 243 12 274 11L470 19 220 20 279 23 12 24Z"/>
+      <path d="M94 28Q251 24 382 27L503 33 262 30 340 32 13 33Z" opacity=".66"/>
+    </g>
+    <g id="fir">
+      <path d="M0-101 -3-84 -2-86 -7-77 -3-79 -9-69 -4-72 -7-66 -12-61 -5-63 -11-55 -15-52 -6-54 -14-45 -10-46 -19-39 -9-41 -13-35 -21-29 -18-29 -23-25 -9-29 -15-22 -20-20 -16-20 -26-13 -11-17 -2-18 -2 0 2 0 2-17 17-14 22-12 16-19 23-17 12-27 19-25 11-33 20-31 10-42 17-38 9-48 14-45 9-53 15-52 7-61 12-60 6-67 10-65 4-76 7-74 3-82 5-81 2-89Z"/>
+    </g>
+    <g id="copse">
+      <use xlink:href="#fir" transform="translate(0 5) scale(.6 .7)"/>
+      <use xlink:href="#fir" transform="translate(14 6) scale(.62 .93)"/>
+      <use xlink:href="#fir" transform="translate(28 2) scale(.53 .55)"/>
+      <use xlink:href="#fir" transform="translate(43 0) scale(.86 .72)"/>
+      <use xlink:href="#fir" transform="translate(59 7) scale(.58 .62)"/>
+      <use xlink:href="#fir" transform="translate(73 3) scale(.72 .8)"/>
+      <use xlink:href="#fir" transform="translate(87 4) scale(.86 .96)"/>
+      <use xlink:href="#fir" transform="translate(98 6) scale(.78 1.21)"/>
+      <use xlink:href="#fir" transform="translate(117 3) scale(.85 .9)"/>
+      <use xlink:href="#fir" transform="translate(131 3) scale(.55 .61)"/>
+      <use xlink:href="#fir" transform="translate(142 1) scale(.52 .7)"/>
+      <path d="M-5-16 10-43 37-22 49-32 70-23 98-60 126-30 147-18 147 0H-5Z"/>
+    </g>
+    <g id="wood">
+      <use xlink:href="#copse"/>
+      <use xlink:href="#copse" transform="translate(294 0) scale(-1.04 .7)"/>
+      <use xlink:href="#copse" transform="translate(291 0) scale(.76 .86)"/>
+      <use xlink:href="#copse" transform="translate(543 0) scale(-1 .95)"/>
+    </g>
+    <g id="mountains">
+      <!-- 后方的云海从北侧山肩向中央淡去。 -->
+      <path fill="#dedbda" d="M0 652 287 600 330 624 374 658 391 653 430 671 456 666 510 695 537 687 581 701 629 694 645 686 658 692 673 687 695 697 741 704 789 719 813 711 843 713 875 691 892 693 912 682 931 690 952 685 971 697 985 694 1036 709 1073 691 1089 695 1161 662 1182 664 1281 630 1600 658V825H0Z"/>
+      <path fill="url(#haze)" d="M0 690 327 615 378 620 392 635 398 635 407 645 413 643 427 660 446 662 473 679 490 680 498 686 519 692 541 704 561 702 605 721 626 718 684 732 697 729 762 743 812 740 852 744 899 729 947 726 978 710 993 714 1034 701 1050 704 1080 685 1092 684 1100 678 1113 681 1146 666 1165 666 1194 638 1228 641 1258 621 1270 621 1321 590 1600 600V824H0Z"/>
+      <path fill="#f1e7df" d="M364 619 378 620 387 639 378 635 378 641 366 628 347 629ZM458 677 469 684 505 707 491 690 494 689 483 682ZM1050 704 1080 685 1092 684 1066 693ZM1171 660 1194 638 1228 641 1194 643 1185 654 1181 651Z"/>
+
+      <!-- 左侧冰川。朝阳面用杏白，背光面用雾蓝。层次沿山脊和沟谷走向变化。 -->
+      <path fill="url(#blueIce)" d="M-4 477 47 509 59 508 79 528 91 521 108 525 124 510 142 506 164 477 176 475 186 459 195 463 207 457 237 501 250 505 261 524 277 537 289 554 311 562 319 574 337 579 348 599 374 617 395 617 434 653 457 662 466 674 505 698 525 698 546 710 607 726 641 741 728 770 816 801V824H-4Z"/>
+      <path fill="#7396ba" opacity=".57" d="M-4 477 47 509 82 551 64 542 80 568 58 555 20 550-4 530ZM92 557 134 513 142 506 164 477 176 475 186 459 178 484 181 498 155 541 140 555 133 571 71 625 109 572 110 553ZM207 457 200 488 201 512 186 535 175 574 129 608 152 571 143 575 171 523 160 528 178 503 187 496 195 474ZM270 585 289 554 311 562 319 574 312 570 314 587 296 584 283 605 254 633 262 606 253 604Z"/>
+      <path fill="url(#snow)" d="M-3 477 47 509 59 508 79 528 91 521 108 525 124 510 142 506 164 477 176 475 186 459 195 463 207 457 237 501 250 505 261 524 277 537 289 554 311 562 319 574 337 579 348 599 374 617 395 617 434 653 457 662 466 674 505 698 464 682 439 660 406 650 391 624 378 620 375 624 399 649 393 648 416 676 359 632 366 648 337 625 344 626 328 603 338 607 327 588 310 582 324 604 313 598 317 617 304 586 292 573 286 580 289 566 276 562 267 545 252 540 281 581 251 557 229 520 212 499 219 525 215 533 232 567 213 549 215 563 196 533 205 517 196 500 205 470 194 473 193 468 181 490 183 476 170 488 165 499 165 492 149 511 142 511 125 531 124 522 105 535 101 530 90 529 82 546 72 534 52 515 40 513 27 500Z"/>
+      <path fill="#fff1dd" opacity=".76" d="M223 539 233 548 250 577 256 579 264 599 253 586 247 586ZM163 499 158 511 146 522ZM124 541 106 566 112 552ZM294 592 280 618 284 600ZM245 584 270 619 281 624 293 642 282 635 264 629Z"/>
+      <path fill="url(#moraine)" d="M0 569 26 580 54 598 69 595 83 604 100 603 142 581 155 576 164 568 176 570 195 593 200 603 220 621 239 630 251 646 289 662 321 657 337 666 352 663 390 690 403 690 440 703 457 719 488 721 530 737 561 740 614 761 697 775 755 796V824H0Z"/>
+      <path fill="#d8dfe3" opacity=".56" d="M164 568 176 570 195 593 200 603 220 621 239 630 251 646 289 662 321 657 337 666 352 663 390 690 360 678 351 671 339 674 323 663 290 676 235 643 217 639 190 611 203 630 179 614 184 613 179 597 172 592 172 580 157 596Z"/>
+
+      <!-- 右侧雪线较低，浅色边缘与日光连成一片。 -->
+      <path fill="url(#blueIce)" d="M925 795 1014 749 1060 733 1092 705 1107 705 1150 679 1165 676 1197 652 1211 649 1256 603 1274 596 1301 569 1314 566 1322 557 1330 559 1341 538 1357 537 1367 521 1385 517 1398 496 1415 482 1424 486 1448 514 1454 515 1466 538 1488 547 1512 520 1527 515 1560 473 1576 471 1604 440V824H925Z"/>
+      <path fill="#6992ba" opacity=".6" d="M1415 482 1424 486 1448 514 1454 515 1466 538 1488 547 1512 520 1527 515 1560 473 1576 471 1604 440V601L1510 605 1508 583 1473 592 1451 576 1444 551 1430 519 1430 540 1419 528Z"/>
+      <path fill="url(#snow)" d="M1060 733 1092 705 1107 705 1150 679 1165 676 1197 652 1211 649 1256 603 1274 596 1301 569 1314 566 1322 557 1330 559 1341 538 1357 537 1367 521 1385 517 1398 496 1415 482 1424 486 1448 514 1454 515 1466 538 1488 547 1512 520 1527 515 1560 473 1576 471 1604 440V461L1582 473 1559 497 1562 486 1539 518 1544 514 1526 540 1516 541 1508 552 1512 551 1473 578 1487 553 1451 537 1445 519 1430 509 1426 501 1414 489 1410 510 1393 544 1384 547 1357 581 1340 595 1361 560 1351 563 1384 523 1366 533 1360 546 1345 546 1331 570 1325 568 1305 603 1318 597 1306 615 1289 619 1282 629 1280 626 1254 652 1261 639 1275 621 1284 619 1298 590 1275 603 1230 641 1248 633 1233 652 1211 661 1223 649 1197 659 1159 692 1148 689 1115 706 1095 710Z"/>
+      <path fill="url(#moraine)" d="M871 808 999 765 1034 763 1088 743 1115 739 1174 709 1226 695 1261 675 1289 670 1349 629 1368 622 1396 582 1406 584 1432 564 1457 593 1469 589 1495 605 1557 541 1579 535 1602 519V824H871Z"/>
+      <path fill="#c1d4de" opacity=".68" d="M1309 656 1349 629 1368 622 1396 582 1406 584 1432 564 1412 595 1404 594 1380 624 1396 619 1361 651 1374 634ZM1495 605 1557 541 1579 535 1602 519V536L1568 548 1541 577 1539 572 1527 583 1532 582 1493 616Z"/>
+      <g fill="url(#cirrus)">
+        <use xlink:href="#cloud" transform="translate(-38 623) scale(1.3 .43)" opacity=".76"/>
+        <use xlink:href="#cloud" transform="translate(1590 647) scale(-1.36 .5)" opacity=".78"/>
+      </g>
+      <!-- 山谷越远，林带的高度、饱和度与对比度越小。 -->
+      <path fill="#96b8c5" d="M0 699Q172 718 290 690T532 752Q567 754 648 779L780 798 898 770Q996 739 1112 747T1428 710L1600 700V824H0Z"/>
+      <path fill="url(#pineShade)" d="M0 598 Q95 627 163 667T286 698Q349 697 410 731T552 774Q610 778 703 804L765 823H0Z"/>
+      <path fill="url(#pineShade)" d="M1600 599Q1535 618 1489 644T1390 673Q1310 672 1214 719T1098 763Q1040 775 930 801L840 823H1600Z"/>
+      <ellipse cx="855" cy="809" rx="677" ry="101" fill="url(#daybreak)" opacity=".63"/>
+      <g fill="#427d99">
+        <path d="M0 693Q46 700 113 727L241 749 360 752 423 769 512 795 591 810 628 824H0Z"/>
+        <use xlink:href="#wood" transform="matrix(.36 .097 0 .45 -2 703)"/>
+        <use xlink:href="#wood" transform="matrix(.33 .019 0 .28 190 749)"/>
+        <use xlink:href="#wood" transform="matrix(.26 .072 0 .26 360 754)"/>
+        <use xlink:href="#wood" transform="matrix(.23 .048 0 .19 497 792)"/>
+      </g>
+      <g fill="#366f89">
+        <path d="M1600 682 1494 692 1435 724 1390 740 1294 768 1220 773 1150 782 1110 793 1011 814 1023 822H1600Z"/>
+        <use xlink:href="#wood" transform="matrix(-.32 .065 0 .5 1601 697)"/>
+        <use xlink:href="#wood" transform="matrix(-.32 .101 0 .35 1428 732)"/>
+        <use xlink:href="#wood" transform="matrix(-.22 .032 0 .24 1256 774)"/>
+        <use xlink:href="#wood" transform="matrix(-.22 .043 0 .15 1138 797)"/>
+      </g>
+    </g>
+    <clipPath id="land"><path d="M0 0H1600V820H0Z"/></clipPath>
+    <clipPath id="lake"><path d="M0 820H1600V1000H0Z"/></clipPath>
+    <path id="gull" d="M-18-3Q-9-5 0 2C4-3 12-7 19-6Q6-3 1 6Q-6 0-18-3Z"/>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <ellipse cx="1335" cy="350" rx="565" ry="517" fill="url(#sunrise)"/>
+  <circle cx="1335" cy="350" r="65" fill="url(#sun)"/>
+  <g fill="url(#cirrus)">
+    <use xlink:href="#cloud" transform="translate(-6 208) scale(1.12 .97)" opacity=".64"/>
+    <use xlink:href="#cloud" transform="translate(59 278) scale(.51 .4)" opacity=".64"/>
+    <use xlink:href="#cloud" transform="translate(-23 388) scale(1 .56)" opacity=".82"/>
+    <use xlink:href="#cloud" transform="translate(1589 138) scale(-.88 .48)" opacity=".57"/>
+    <use xlink:href="#cloud" transform="translate(1636 369) scale(-1.26 .75)"/>
+    <use xlink:href="#cloud" transform="translate(1505 439) scale(-.95 .4)"/>
+  </g>
+  <g fill="#3c6585" opacity=".8">
+    <use xlink:href="#gull" transform="translate(265 353) rotate(-14) scale(.97)"/>
+    <use xlink:href="#gull" transform="translate(327 325) rotate(9) scale(.74)"/>
+    <use xlink:href="#gull" transform="translate(366 345) rotate(4) scale(.5)"/>
+    <use xlink:href="#gull" transform="translate(231 326) rotate(-4) scale(.51)"/>
+  </g>
+  <g clip-path="url(#land)"><use xlink:href="#mountains"/></g>
+
+  <!-- 水中的山体采用与岸上相同的轮廓，纵向压缩后以横向的水纹打破镜面感。 -->
+  <g clip-path="url(#lake)">
+    <rect y="820" width="1600" height="180" fill="url(#basin)"/>
+    <use xlink:href="#mountains" transform="translate(0 1410.4) scale(1 -.72)" opacity=".54"/>
+    <ellipse cx="845" cy="816" rx="593" ry="324" fill="url(#daybreak)"/>
+    <rect y="819" width="1600" height="181" fill="url(#water)" opacity=".48"/>
+    <path stroke="#ffffec" stroke-linecap="round" opacity=".67" d="M470 824h329m-25 5h273m26 2h72m-558 2h247m-319 12h188m145 0h148m10 0h71m-660 5h218m302 15h35m23 0h183M526 891h192m352-8h192m-942 33h173m-6 32h76m308-53h131m-32 73h132m49-42h124m-55 25h8m-32 12h27M219 942h55m9 0h22m14-63h49m-77 0h22"/>
+    <path stroke="#48829b" stroke-linecap="round" opacity=".41" d="M187 864h244m-148 4h37m12 0h65m7 0h58M1164 857h191m-257 14h88M249 903h151m-14-3h53m880 6h113m-235 5h139M367 952h57m-33 7h75m683 13h243M39 991h391"/>
+    <path fill="#fcf8e3" opacity=".9" d="M573 840h329l-148 2Zm221 12 232-2-121 3Zm295 45 143 1-69 2Zm-729 29 109-2-37 3Zm769 8 36-1-25 2Z"/>
+  </g>
+
+  <!-- 两岸近景。枝尖超出山体边缘，湖中心不放置视觉焦点，避开底部导航。 -->
+  <g fill="url(#shore)">
+    <path d="M0 712 108 759 164 786 214 796 257 813 324 827 391 848 350 853 134 866 0 905Z"/>
+    <path d="M1600 721 1505 758 1411 781 1312 813 1240 837 1224 843 1354 850 1600 878Z"/>
+  </g>
+  <g fill="#225775">
+    <use xlink:href="#wood" transform="matrix(.44 .191 0 .76 -12 728)"/>
+    <use xlink:href="#wood" transform="matrix(.29 .075 0 .41 212 804)"/>
+    <use xlink:href="#wood" transform="matrix(-.38 .129 0 .62 1610 737)"/>
+    <use xlink:href="#wood" transform="matrix(-.33 .113 0 .34 1417 786)"/>
+  </g>
+  <path fill="#fff7dc" opacity=".78" d="M168 868 392 848 414 850ZM1207 843 1226 842 1516 861Z"/>
+  <g fill="#153c5a">
+    <use xlink:href="#copse" transform="matrix(1.3 .52 0 1.32 0 836)"/>
+    <use xlink:href="#copse" transform="matrix(.76 .31 0 .74 172 905)"/>
+    <use xlink:href="#copse" transform="matrix(-1.54 .45 0 1.27 1608 786)"/>
+    <path d="M0 786Q117 846 176 880L250 910 290 942 313 949 186 958 141 978 0 988ZM1600 759Q1524 789 1476 819T1340 859L1518 873 1600 912Z"/>
+  </g>
+  <g fill="#102f47">
+    <use xlink:href="#fir" transform="translate(29 954) scale(2 3.69)"/>
+    <use xlink:href="#fir" transform="translate(89 954) scale(1.74 2.81)"/>
+    <use xlink:href="#fir" transform="translate(157 980) scale(1.58 2.07)"/>
+    <use xlink:href="#fir" transform="translate(200 993) scale(1.33 1.64)"/>
+    <use xlink:href="#fir" transform="translate(1599 965) scale(2.4 3.72)"/>
+    <use xlink:href="#fir" transform="translate(1532 953) scale(1.89 2.85)"/>
+    <use xlink:href="#fir" transform="translate(1498 956) scale(1.67 2.19)"/>
+    <use xlink:href="#fir" transform="translate(1443 958) scale(1.4 1.9)"/>
+    <use xlink:href="#copse" transform="matrix(-1.25 .44 0 1.13 1407 937)"/>
+    <path d="M0 912Q68 911 110 935L168 947 233 974 252 1000H0ZM1600 857 1515 890 1456 900 1392 923 1365 929 1269 962 1244 971 1190 1000H1600Z"/>
+  </g>
+</svg>
