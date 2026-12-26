@@ -55,6 +55,10 @@
         <div class="section-count" id="openTabsSectionCount" role="status"></div>
       </div>
       <div class="tabs-tools">
+        <select id="tabWindowScope" aria-label="窗口范围" aria-controls="openTabsMissions">
+          <option value="all" selected>所有窗口</option>
+          <option value="current">当前窗口</option>
+        </select>
         <div class="tabs-search">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
           <input type="search" id="tabsSearch" placeholder="搜索标题或域名" aria-label="搜索已打开的标签页" autocomplete="off" aria-controls="openTabsMissions">
@@ -104,6 +108,8 @@
      TOAST — floats above everything, used for action confirmations
      Hidden by default via CSS (opacity:0, translateY)
      ================================================================ -->
+<!-- 每次关闭都有独立的恢复期限，普通刷新和归档提示不打断恢复操作。 -->
+<div id="reopenTabs" aria-live="polite" aria-relevant="additions"></div>
 <div class="toast" id="toast" role="status">
   <!-- Checkmark circle icon (Heroicons outline) -->
   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">

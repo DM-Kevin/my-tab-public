@@ -56,7 +56,9 @@ async function harness({ pregrant = true, origins = [], browserArgs = [] } = {})
       headless: process.env.HEADED !== '1',
       channel: process.env.CHROMIUM_EXECUTABLE ? undefined : 'chromium',
       executablePath: process.env.CHROMIUM_EXECUTABLE,
-      ignoreDefaultArgs: ['--disable-extensions'],
+      // 声音保护用例单独禁用音频输出设备。避免 Playwright 的全局静音参数抑制浏览器的有声标志。
+      ignoreDefaultArgs: browserArgs.includes('--disable-audio-output')
+        ? ['--disable-extensions', '--mute-audio'] : ['--disable-extensions'],
       args: ['--disable-extensions-except=' + extensionPath, '--load-extension=' + extensionPath, ...browserArgs],
       viewport: { width: 1440, height: 1000 }
     });

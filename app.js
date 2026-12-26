@@ -38,51 +38,71 @@ document.addEventListener('error', event => {
    access to chrome.tabs and chrome.storage. No middleman needed.
    ---------------------------------------------------------------- */
 
-// All open tabs — populated by fetchOpenTabs()
+// 窗口范围只对当前 My Tab 页面有效，新打开的工作台始终展示全部窗口。
+const tabWindowScope = document.getElementById('tabWindowScope');
 let openTabs = [];
+let dashboardTab;
+let tabRequest = 0;
 
-/**
- * fetchOpenTabs()
- *
- * Reads all currently open browser tabs directly from Chrome.
- * Sets the extensionId flag so we can identify My Tab's own pages.
- */
 async function fetchOpenTabs() {
+  const request = ++tabRequest;
+  const currentOnly = tabWindowScope.value === 'current';
   try {
-    const extensionId = chrome.runtime.id;
-    // The new URL for this page is now index.html (not newtab.html)
-    const newtabUrl = `chrome-extension://${extensionId}/index.html`;
-
-    const tabs = await chrome.tabs.query({});
+    // 当前窗口指承载本页的窗口。即使用户切走焦点，也不能把另一个窗口当成操作目标。
+    const [owner, tabs] = await Promise.all([
+      chrome.tabs.getCurrent(), chrome.tabs.query(currentOnly ? { currentWindow: true } : {})
+    ]);
+    if (request !== tabRequest) return false;
+    dashboardTab = owner;
+    const newtabUrl = chrome.runtime.getURL('index.html');
     openTabs = tabs.map(t => ({
-      id:       t.id,
-      url:      t.url,
-      title:    t.title,
-      windowId: t.windowId,
-      active:   t.active,
-      // Flag My Tab's own pages so we can detect duplicate new tabs
+      id: t.id, url: t.url, title: t.title, windowId: t.windowId, active: t.active,
+      pinned: t.pinned, audible: t.audible,
       isTabOut: t.url === newtabUrl || t.url === 'chrome://newtab/',
     }));
   } catch {
-    // chrome.tabs API unavailable (shouldn't happen in an extension page)
+    if (request !== tabRequest) return false;
     openTabs = [];
+    dashboardTab = null;
   }
+  return true;
 }
 
-// 批量操作同时核对标签 ID 与网址。另一个窗口刚打开的同域网页、已跳转的标签、
-// 被关键词过滤掉的页面都不能被误关。即使网址相同，也只处理点击时选中的那一份。
-async function closeTabSnapshot(snapshot, deduplicate = false) {
-  const selected = new Map(snapshot.map(tab => [tab.id, tab.url]));
-  const matching = (await chrome.tabs.query({})).filter(t => selected.get(t.id) === t.url && t.url);
+function isProtected(tab) {
+  return tab.pinned || tab.audible;
+}
+
+// 展示数量和真正关闭都使用同一套规则。只要同网址有受保护副本，去重就保留
+// 所有受保护副本。普通网址仍优先留下正在使用的那一页。
+function batchTargets(tabs, deduplicate = false) {
+  if (!deduplicate) return tabs.filter(t => !isProtected(t));
   const keep = new Map();
-  if (deduplicate) {
-    for (const t of matching) {
-      if (!keep.has(t.url) || t.active) keep.set(t.url, t.id);
-    }
+  for (const t of tabs) {
+    const prev = keep.get(t.url);
+    if (!prev || isProtected(t) || (t.active && !isProtected(prev))) keep.set(t.url, t);
   }
-  const ids = matching.filter(t => keep.get(t.url) !== t.id).map(t => t.id);
-  if (ids.length) await chrome.tabs.remove(ids);
-  return ids.length;
+  return tabs.filter(t => !isProtected(t) && keep.get(t.url).id !== t.id);
+}
+
+async function closeTabSnapshot(snapshot, { single = false, deduplicate = false } = {}) {
+  // 首先固定点击时允许关闭的 ID。确认期间解除了固定或停止发声的标签也不扩大到本次范围。
+  const original = new Map(snapshot.map(t => [t.id, t]));
+  const approved = new Set((single ? snapshot : batchTargets(snapshot, deduplicate)).map(t => t.id));
+  if (!approved.size) return [];
+  const currentOnly = tabWindowScope.value === 'current';
+  const live = await chrome.tabs.query(currentOnly ? { currentWindow: true } : {});
+  const matching = live.filter(t => {
+    const old = original.get(t.id);
+    return old && old.windowId === t.windowId && t.url && old.url === t.url &&
+      (!t.pendingUrl || t.pendingUrl === t.url);
+  });
+  // 关闭前再次核对固定、播放、跳转和移动状态。保留页在此期间消失时，去重仍须留下至少一页。
+  const targets = (single ? matching : batchTargets(matching, deduplicate)).filter(t => approved.has(t.id));
+  if (!targets.length) return [];
+  // 每个 ID 单独记录结果。一项失败时，其余已关闭页面仍可恢复；已自行消失的标签不应被重开。
+  const results = await Promise.allSettled(targets.map(t => chrome.tabs.remove(t.id)));
+  const remaining = new Set((await chrome.tabs.query({})).map(t => t.id));
+  return targets.filter((t, i) => results[i].status === 'fulfilled' && !remaining.has(t.id));
 }
 
 async function focusTab(tab) {
@@ -96,24 +116,10 @@ async function focusTab(tab) {
   await chrome.windows.update(current.windowId, { focused: true });
 }
 
-/**
- * closeTabOutDupes()
- *
- * Closes all duplicate My Tab new-tab pages except the current one.
- */
-async function closeTabOutDupes() {
-  const extensionId = chrome.runtime.id;
-  const newtabUrl = `chrome-extension://${extensionId}/index.html`;
-
-  const allTabs = await chrome.tabs.query({});
-  // 始终保留发起操作的页面，避免切换窗口后误关当前工作台。
-  const keep = await chrome.tabs.getCurrent();
-  if (!keep) return;
-  const tabOutTabs = allTabs.filter(t => t.url === newtabUrl || t.url === 'chrome://newtab/');
-  const toClose = tabOutTabs.filter(t => t.id !== keep.id).map(t => t.id);
-  if (toClose.length > 0) await chrome.tabs.remove(toClose);
+// 去掉多余的新标签页时沿用窗口范围和批量保护规则，并始终保留发起操作的这一页。
+function extraDashboards() {
+  return dashboardTab ? openTabs.filter(t => t.isTabOut && t.id !== dashboardTab.id) : [];
 }
-
 
 /* ----------------------------------------------------------------
    SAVED FOR LATER — chrome.storage.local
@@ -336,6 +342,91 @@ function showToast(message) {
   toast.classList.add('visible');
   clearTimeout(tabToastTimer);
   tabToastTimer = setTimeout(() => toast.classList.remove('visible'), 2500);
+}
+
+// 只用内存保留网址、位置和窗口属性。每次关闭独立计时，刷新列表或下一次操作
+// 不会覆盖上一条提示；重新打开只还原网址，不能还原网页表单和播放进度。
+const REOPEN_MS = 10000;
+const restoringTabIds = new Set();
+
+function watchReopenedTab(tab) {
+  if (!tab || tab.status === 'complete') return;
+  // 新页可能只创建了占位符，等网页提交网址后再更新标题。仅记录 ID，不保存浏览内容。
+  const id = tab.id;
+  restoringTabIds.add(id);
+  setTimeout(() => restoringTabIds.delete(id), 30000);
+}
+function offerReopen(closed, message) {
+  const pages = closed.map(({url, index, windowId, pinned, incognito}) => ({
+    url: url === 'chrome://newtab/' ? chrome.runtime.getURL('index.html') : url,
+    index, windowId, pinned, incognito
+  }));
+  const expires = Date.now() + REOPEN_MS;
+  const row = document.createElement('div');
+  row.className = 'reopen-notice';
+  const text = document.createElement('span');
+  text.textContent = message;
+  const reopen = document.createElement('button');
+  reopen.type = 'button';
+  reopen.textContent = '重新打开';
+  reopen.title = '10 秒内可重新打开网址，无法恢复表单或播放进度';
+  const dismiss = document.createElement('button');
+  dismiss.type = 'button';
+  dismiss.className = 'dismiss-reopen';
+  dismiss.setAttribute('aria-label', '关闭此提示');
+  dismiss.textContent = '×';
+  row.append(text, reopen, dismiss);
+  const stack = document.getElementById('reopenTabs');
+  stack.append(row);
+  stack.scrollTop = stack.scrollHeight;
+
+  const timer = setTimeout(() => row.remove(), REOPEN_MS);
+  dismiss.addEventListener('click', () => {
+    clearTimeout(timer);
+    row.remove();
+  });
+  reopen.addEventListener('click', async () => {
+    clearTimeout(timer);
+    row.remove();
+    // 后台页的定时器可能被 Chrome 暂停，执行前还要核对实际截止时间。
+    if (Date.now() >= expires) return;
+    try {
+      const count = await reopenPages(pages);
+      await renderDashboard();
+      showToast(count === pages.length ? `已重新打开 ${count} 个标签页` : `已打开 ${count} 页，${pages.length - count} 页未能打开`);
+    } catch {
+      showToast('重新打开未完成，请检查浏览器窗口');
+    }
+  }, { once: true });
+}
+
+async function reopenPages(pages) {
+  // 不借用浏览器最近关闭的记录，以免恢复其他窗口后来手动关闭的私密页面。
+  // 原窗口还在时按索引从前往后插入；原窗口已随最后一个标签关闭时，按原窗口各建一扇。
+  const windows = new Set((await chrome.windows.getAll()).map(w => w.id));
+  const destinations = new Map();
+  let count = 0;
+  for (const page of pages.sort((a, b) => a.index - b.index)) {
+    try {
+      const { url, windowId, index, pinned, incognito } = page;
+      const target = destinations.get(windowId) ?? windowId;
+      if (!windows.has(target)) {
+        const created = await chrome.windows.create({ url, focused: false, incognito });
+        watchReopenedTab(created.tabs?.[0]);
+        destinations.set(windowId, created.id);
+        windows.add(created.id);
+        count++;
+        if (pinned && created.tabs?.length) await chrome.tabs.update(created.tabs[0].id, { pinned: true });
+      } else {
+        const created = await chrome.tabs.create({ url, windowId: target, index, pinned, active: false });
+        watchReopenedTab(created);
+        count++;
+      }
+    } catch {
+      // 某个本地文件无权打开或目标窗口又被关闭，不中断其余网址的恢复。
+    }
+  }
+  return count;
 }
 
 // 归档和稍后查看共用相对时间，近期条目保持分钟精度。
@@ -600,19 +691,14 @@ function getRealTabs() {
  * shows a banner offering to close the extras.
  */
 function checkTabOutDupes() {
-  const tabOutTabs = openTabs.filter(t => t.isTabOut);
-  const banner  = document.getElementById('tabOutDupeBanner');
-  const countEl = document.getElementById('tabOutDupeCount');
-  if (!banner) return;
-
-  if (tabOutTabs.length > 1) {
-    if (countEl) countEl.textContent = tabOutTabs.length;
-    banner.style.display = 'flex';
-  } else {
-    banner.style.display = 'none';
-  }
+  const extra = extraDashboards();
+  const count = batchTargets(extra).length;
+  const banner = document.getElementById('tabOutDupeBanner');
+  banner.style.display = count ? 'flex' : 'none';
+  document.getElementById('tabOutDupeCount').textContent = extra.length + 1;
+  banner.querySelector('button').textContent = extra.length === count
+    ? '仅保留当前页' : `清理未保护的页面 (${count})`;
 }
-
 
 // 原始分组始终保留，界面渲染和关闭操作共用筛选结果，清空输入后即可恢复全部。
 const tabsSearch = document.getElementById('tabsSearch');
@@ -627,13 +713,18 @@ function tabLabel(tab, domain) {
   return label || tab.url;
 }
 
-function renderTabRow(tab, count, domain) {
+function renderTabRow(tab, copies, domain) {
+  const count = copies.length;
+  const pinned = copies.some(t => t.pinned);
+  const audible = copies.some(t => t.audible);
+  const protection = [pinned && '固定', audible && '有声'].filter(Boolean).join(' · ');
   const title = escapeMarkup(tabLabel(tab, domain));
   const url = escapeMarkup(tab.url);
   // 标题本身是原生按钮，可 Tab 聚焦、回车切换。关闭和稍后查看是平级控件，互不触发。
   return `<div class="page-chip" data-tab-id="${tab.id}">
     <button class="chip-focus" data-action="focus-tab" data-tab-url="${url}" title="${title}">
       <span class="chip-text">${title}</span>
+      ${protection ? `<span class="chip-protection" title="批量操作跳过此网址中固定或有声的标签页">${protection}</span>` : ''}
       ${count > 1 ? `<span class="chip-dupe-badge">×${count}</span>` : ''}
     </button>
     <div class="chip-actions">
@@ -649,13 +740,15 @@ function renderDomainCard(group, index) {
   const {domain, tabs} = group;
   const name = domain === '__landing-pages__' ? '网站首页' : (group.label || friendlyDomain(domain) || domain);
   const stableId = 'domain-' + domain.replace(/[^a-z0-9]/g, '-');
-  const counts = new Map();
-  const unique = [];
+  const copies = new Map();
   for (const tab of tabs) {
-    if (!counts.has(tab.url)) unique.push(tab);
-    counts.set(tab.url, (counts.get(tab.url) || 0) + 1);
+    if (!copies.has(tab.url)) copies.set(tab.url, []);
+    copies.get(tab.url).push(tab);
   }
-  const extras = tabs.length - unique.length;
+  // 重复行优先代表未保护的副本，避免单击行尾叉号时意外关掉同网址的固定页。
+  const unique = [...copies.values()].map(items => items.find(t => !isProtected(t)) || items[0]);
+  const extras = batchTargets(tabs, true).length;
+  const closable = batchTargets(tabs).length;
   const expanded = expandedTabGroups.has(domain);
   const display = expanded ? unique : unique.slice(0, 8);
   const more = unique.length - 8;
@@ -671,12 +764,12 @@ function renderDomainCard(group, index) {
       <span class="open-tabs-badge">${tabs.length} 页</span>
     </div>
     <div class="mission-pages">
-      ${display.map(tab => renderTabRow(tab, counts.get(tab.url), domain)).join('')}
+      ${display.map(tab => renderTabRow(tab, copies.get(tab.url), domain)).join('')}
       ${more > 0 ? `<button class="page-chip-overflow" data-action="expand-chips" aria-expanded="${expanded}">${expanded ? '收起' : '展开其余 ' + more + ' 项'}</button>` : ''}
     </div>
     ${tabs.length > 1 || tabsSearch.value.trim() ? `<div class="actions">
-      ${extras ? `<button class="action-btn" data-action="dedup-keep-one" title="每个网址保留一页">去除 ${extras} 个重复页</button>` : ''}
-      <button class="action-btn close-tabs" data-action="close-domain-tabs" data-domain-id="${stableId}">${tabsSearch.value.trim() ? '关闭本组匹配项' : '关闭本组'} (${tabs.length})</button>
+      ${extras ? `<button class="action-btn" data-action="dedup-keep-one" title="每个网址保留一页，所有固定或有声副本均保留">去除 ${extras} 个重复页</button>` : ''}
+      <button class="action-btn close-tabs" data-action="close-domain-tabs" data-domain-id="${stableId}" ${closable ? '' : 'disabled'}>${tabsSearch.value.trim() ? '关闭本组匹配项' : '关闭本组'} (${closable})</button>
     </div>` : ''}
   </article>`;
 }
@@ -690,11 +783,15 @@ function drawOpenTabs() {
       .some(value => value && value.toLowerCase().includes(query)))
   })).filter(group => group.tabs.length);
   const count = visibleTabGroups.reduce((sum, group) => sum + group.tabs.length, 0);
+  const closable = batchTargets(visibleTabGroups.flatMap(group => group.tabs)).length;
+  const protectedCount = count - closable;
   document.getElementById('openTabsSectionCount').textContent =
-    `${query ? '匹配 ' : ''}${count} 页 · ${visibleTabGroups.length} 组`;
+    `${query ? '匹配 ' : ''}${count} 页 · ${visibleTabGroups.length} 组` +
+    (protectedCount ? ` · 已保护 ${protectedCount} 页` : '');
   const batch = document.querySelector('[data-action="close-all-open-tabs"]');
   batch.hidden = !count;
-  batch.textContent = `${query ? '关闭匹配项' : '全部关闭'} (${count})`;
+  batch.disabled = !closable;
+  batch.textContent = `${query ? '关闭匹配项' : '全部关闭'} (${closable})`;
   const list = document.getElementById('openTabsMissions');
   list.innerHTML = visibleTabGroups.map(renderDomainCard).join('') ||
     `<div class="missions-empty-state">${ICONS.tabs}
@@ -708,6 +805,14 @@ function resetTabSearch() {
   drawOpenTabs();
   tabsSearch.focus();
 }
+tabWindowScope.addEventListener('change', () => {
+  // 保留搜索内容。切换范围到新查询返回之间先清空可操作列表，避免误用上一个窗口范围。
+  domainGroups = [];
+  openTabs = [];
+  drawOpenTabs();
+  checkTabOutDupes();
+  renderDashboard();
+});
 tabsSearch.addEventListener('input', drawOpenTabs);
 clearTabsSearch.addEventListener('click', resetTabSearch);
 tabsSearch.addEventListener('keydown', event => {
@@ -844,7 +949,7 @@ async function renderStaticDashboard() {
   if (dateEl)     dateEl.textContent     = getDateDisplay();
 
   // --- Fetch tabs ---
-  await fetchOpenTabs();
+  if (!await fetchOpenTabs()) return;
   const realTabs = getRealTabs();
 
   // --- Group tabs by domain ---
@@ -991,9 +1096,10 @@ document.getElementById('archiveToggle').addEventListener('click', e => {
 async function handleTabAction(button) {
   const action = button.dataset.action;
   if (action === 'refresh-open-tabs' || action === 'close-tabout-dupes') {
-    if (action === 'close-tabout-dupes') await closeTabOutDupes();
+    const removed = action === 'close-tabout-dupes' ? await closeTabSnapshot(extraDashboards()) : [];
+    if (removed.length) offerReopen(removed, `已关闭 ${removed.length} 个 My Tab 页面`);
+    else showToast('标签页已刷新');
     await renderDashboard();
-    showToast(action === 'refresh-open-tabs' ? '标签页已刷新' : '已保留当前 My Tab 页面');
     return;
   }
   if (action === 'check-deferred' || action === 'dismiss-deferred') {
@@ -1021,8 +1127,11 @@ async function handleTabAction(button) {
   const deduplicate = action === 'dedup-keep-one';
   if (action === 'close-all-open-tabs') {
     selection = visibleTabGroups.flatMap(g => g.tabs);
-    const scope = tabsSearch.value.trim() ? '匹配的' : '列出的全部';
-    if (!selection.length || !confirm(`确定关闭${scope} ${selection.length} 个标签页？范围包含当前浏览器的所有窗口。`)) return;
+    const scope = tabWindowScope.value === 'current' ? '当前窗口' : '所有窗口';
+    const count = batchTargets(selection).length;
+    const skip = selection.length - count;
+    const extra = skip ? `将跳过 ${skip} 个固定或有声的标签页。` : '';
+    if (!count || !confirm(`确定关闭${scope}中${tabsSearch.value.trim() ? '匹配的' : '列出的'} ${count} 个标签页？${extra}`)) return;
   } else if ((action === 'close-domain-tabs' || deduplicate) && group) {
     selection = group.tabs;
   } else {
@@ -1035,8 +1144,12 @@ async function handleTabAction(button) {
     selection = [tab];
   }
 
-  const closed = await closeTabSnapshot(selection,deduplicate);
+  // 单页关闭和「稍后查看」都是明确的逐页选择，允许用户主动关闭固定或有声的页面。
+  const single = save || action === 'close-single-tab';
+  const removed = await closeTabSnapshot(selection, { single, deduplicate });
+  const closed = removed.length;
   if (closed && !save) {
+    offerReopen(removed, deduplicate ? `已去除 ${closed} 个重复页` : `已关闭 ${closed} 个标签页`);
     playCloseSound();
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const rect = button.getBoundingClientRect();
@@ -1046,7 +1159,6 @@ async function handleTabAction(button) {
   await renderDashboard();
   if (save) showToast(closed ? '已保存到稍后查看并关闭' : '已保存，原标签页已变化');
   else if (!closed) showToast('标签页已变化，列表已更新');
-  else showToast(deduplicate ? `已去除 ${closed} 个重复页` : `已关闭 ${closed} 个标签页`);
 }
 
 // 同一个按钮在异步操作期间禁用，防止连点时重复保存和关闭。
@@ -1064,7 +1176,10 @@ document.addEventListener('click', async e => {
     await renderDashboard();
     showToast('操作未完成，请核对列表后重试');
   } finally {
-    button.disabled = false;
+    // 总按钮复用同一个 DOM 节点，重绘已经算出禁用态，不能在 finally 中无条件解锁。
+    if (button.dataset.action === 'close-all-open-tabs') {
+      button.disabled = !visibleTabGroups.some(group => group.tabs.some(t => !isProtected(t)));
+    } else button.disabled = false;
     if (keyboard && !document.hidden && document.activeElement === document.body && document.body.dataset.view === 'tabs') {
       // 重绘列表后把键盘焦点交给同位置控件。窗口失焦或鼠标操作不主动抢焦点。
       const target = button.isConnected && button.getClientRects().length ? button : controls()[position] || tabsSearch;
@@ -1077,6 +1192,27 @@ document.addEventListener('click', async e => {
 new MutationObserver(() => {
   if (document.body.dataset.view === 'tabs') renderDashboard();
 }).observe(document.body, {attributes:true,attributeFilter:['data-view']});
+// 有声和固定状态会在其他窗口改变。只在正在查看标签管理页时更新，不轮询后台页面。
+let protectionRefresh;
+chrome.tabs.onUpdated.addListener((id, changes, tab) => {
+  // 工作台自己的关闭音效不应触发卡片重绘。其他窗口事件也不能干扰当前窗口的筛选。
+  if (id === dashboardTab?.id || document.hidden || document.body.dataset.view !== 'tabs') return;
+  if (tabWindowScope.value === 'current' && tab.windowId !== dashboardTab?.windowId) return;
+  const restored = restoringTabIds.has(id) && (changes.url || changes.title || changes.status === 'complete');
+  if (changes.status === 'complete') restoringTabIds.delete(id);
+  if (!restored && !('pinned' in changes || 'audible' in changes)) return;
+  clearTimeout(protectionRefresh);
+  protectionRefresh = setTimeout(async () => {
+    if (document.hidden || document.body.dataset.view !== 'tabs') return;
+    const focused = document.activeElement;
+    const row = focused?.closest('.page-chip');
+    await renderDashboard();
+    // 其他标签的状态变化不应抢走当前的键盘操作位置。
+    if (row && document.activeElement === document.body) {
+      document.querySelector(`[data-tab-id="${row.dataset.tabId}"] [data-action="${focused.dataset.action}"]`)?.focus({ preventScroll: true });
+    }
+  }, 100);
+});
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && document.body.dataset.view === 'tabs') renderDashboard();
 });

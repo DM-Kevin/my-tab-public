@@ -22,6 +22,11 @@ const {harness} = require('./harness.cjs');
       const tab = await ctx.newPage();
       await tab.goto('https://'+url);
     }
+    // 示例中的日历长期固定，截图和计数都应能区分打开页数与可批量关闭页数。
+    await page.evaluate(async () => {
+      const calendar = (await chrome.tabs.query({})).find(t => t.url === 'https://calendar.google.com/week');
+      await chrome.tabs.update(calendar.id, {pinned:true});
+    });
     await page.bringToFront();
     await page.reload({waitUntil:'domcontentloaded'});
     await page.setViewportSize({width:1280,height:860});
@@ -29,6 +34,9 @@ const {harness} = require('./harness.cjs');
     await page.locator('[data-action="defer-single-tab"][data-tab-url$="/hold"]').click();
     await page.locator('.deferred-title').waitFor();
     await page.locator('#toast.visible').waitFor({state:'hidden'});
+    await page.getByText('固定',{exact:true}).waitFor();
+    assert.equal(await page.locator('#openTabsSectionCount').innerText(),'8 页 · 5 组 · 已保护 1 页');
+    assert.equal(await page.locator('[data-action="close-all-open-tabs"]').innerText(),'全部关闭 (7)');
     await page.screenshot({animations:'disabled',path:path.join(h.root,'output/playwright/tabs-ux.png')});
     const search = page.getByRole('searchbox',{name:'搜索已打开的标签页'});
     await search.fill('找不到这个标题');

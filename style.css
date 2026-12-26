@@ -115,6 +115,34 @@ header {
   color: var(--status-active);
 }
 
+/* 多次操作各自保留 10 秒，最多占用少量视口高度。空白区域仍可点到下面的列表。 */
+#reopenTabs {
+  --reopen-bg:#192c48; --reopen-fg:#fff; --reopen-link:#b8dbff;
+  position:fixed; z-index:101; bottom:26px; left:50%; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:7px; max-height:32vh;
+  width:max-content; max-width:calc(100vw - 24px); overflow:auto; border-radius:13px;
+  filter:drop-shadow(0 5px 10px #11274724); pointer-events:none;
+}
+body[data-view="home"] #reopenTabs { bottom:calc(5vh + 80px); }
+#reopenTabs:not(:empty) + #toast.visible { top:16px; bottom:auto; }
+.reopen-notice {
+  position:relative; flex:none; max-width:100%; overflow:hidden; display:flex; align-items:center;
+  gap:16px; padding:9px 12px 9px 19px; color:var(--reopen-fg); background:var(--reopen-bg);
+  border-radius:13px; font-size:14px; pointer-events:auto;
+}
+.reopen-notice button {
+  font:inherit; font-weight:600; padding:7px 9px; border:0; border-radius:8px;
+  background:transparent; color:var(--reopen-link); cursor:pointer; white-space:nowrap;
+}
+.reopen-notice button:is(:hover,:focus-visible) { background:#ffffff1c; text-decoration:underline; }
+.reopen-notice .dismiss-reopen { padding:2px 6px; margin-left:-11px; font-size:19px; color:#d6e3f7; line-height:1.2; }
+.reopen-notice::after {
+  content:""; position:absolute; inset:auto 0 0; height:3px; background:#89bbff;
+  transform-origin:left; animation:reopen-timeout 10s linear forwards;
+}
+@keyframes reopen-timeout { to { transform:scaleX(0); } }
+@media (prefers-reduced-motion:reduce) { .reopen-notice::after { display:none; } }
+
 /* ---- Animations ---- */
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(12px); }
@@ -382,6 +410,12 @@ header { animation: fadeUp 0.5s ease both; }
 #tabOutDupeBanner { margin:0 0 16px; padding:10px 16px; justify-content:space-between; font-size:13px; color:var(--ink); border:1px solid var(--warm-gray); background:var(--card-bg); border-radius:12px; }
 #tabOutDupeBanner :is(.tab-cleanup-icon,.tab-cleanup-btn) { display:flex; color:var(--blue); }
 #dashboardColumns .tabs-tools { margin-bottom:18px; flex-wrap:wrap; }
+#tabWindowScope {
+  min-height:40px; padding:0 10px; font:inherit; font-size:13px; color:var(--ink);
+  border:1px solid var(--warm-gray); border-radius:10px; background:var(--card-bg); cursor:pointer;
+}
+#tabWindowScope:hover { border-color:var(--blue); }
+#dashboardColumns button:disabled { opacity:.5; cursor:default; }
 #dashboardColumns .tabs-search {
   flex:1 1 210px; min-width:0; padding:0 12px; border:1px solid var(--warm-gray);
   background:var(--soft); border-radius:10px; color:var(--muted);
@@ -422,6 +456,10 @@ header { animation: fadeUp 0.5s ease both; }
 #openTabsMissions .chip-focus:hover { color:var(--blue); }
 #openTabsMissions .chip-text { line-height:1.5; overflow-wrap:anywhere; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
 #openTabsMissions .chip-dupe-badge { color:var(--accent-amber); font-size:12px; font-weight:600; }
+#openTabsMissions .chip-protection {
+  flex:none; white-space:nowrap; font-size:11px; font-weight:550; padding:2px 6px; border-radius:6px;
+  color:var(--blue); background:var(--blue-soft);
+}
 #openTabsMissions .chip-actions { display:flex; gap:2px; }
 #dashboardColumns .chip-action { display:grid; place-items:center; border:0; border-radius:7px; width:29px; height:29px; color:var(--muted); background:none; }
 #dashboardColumns .chip-save:hover { color:var(--blue); background:var(--blue-soft); }
