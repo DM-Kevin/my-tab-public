@@ -1,13 +1,13 @@
 {
   "name": "my-tab-workspace",
-  "version": "2.3.2",
+  "version": "2.4.0",
   "private": true,
   "description": "My Tab 的本地验证与打包工具，扩展运行时无 npm 依赖",
   "scripts": {
     "test:e2e": "node tests/extension-e2e.cjs",
     "test:ui": "node tests/ui-boundaries.cjs",
     "package": "python3 scripts/package.py",
-    "test:browser": "node tests/extension-e2e.cjs && node tests/ui-boundaries.cjs && node tests/session-race.cjs && node tests/bookmark-modal.cjs && node tests/appearance.cjs && node tests/home.cjs && node tests/tabs-ux.cjs && node tests/tabs-safety.cjs && node tests/workspace.cjs"
+    "test:browser": "node tests/extension-e2e.cjs && node tests/ui-boundaries.cjs && node tests/session-race.cjs && node tests/bookmark-modal.cjs && node tests/appearance.cjs && node tests/home.cjs && node tests/tabs-ux.cjs && node tests/tabs-safety.cjs && node tests/workspace.cjs && node tests/shortcuts.cjs && node tests/search.cjs && node tests/home-folders.cjs && node tests/overview.cjs && node tests/home-boundaries.cjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"

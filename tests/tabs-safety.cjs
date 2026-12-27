@@ -125,6 +125,52 @@ const {harness} = require('./harness.cjs');
     await group.filter({hasText:/\(4\)/}).waitFor();
     assert.equal(await scope.inputValue(),'current');
 
+    // 存储配额只在测试资料中占用。先让一次整组写入真实失败，确认没有关页，再释放空间重试。
+    const later = action('defer-domain-tabs');
+    await page.evaluate(async()=>{
+      const area=chrome.storage.local;
+      const remain=area.QUOTA_BYTES-await area.getBytesInUse(null);
+      await area.set({testReserve:' '.repeat(remain-32)});
+    });
+    page.once('dialog',d=>d.accept());
+    await later.click();
+    await page.getByText('保存失败，未关闭任何标签页').waitFor();
+    await waitCount(9);
+    await page.evaluate(()=>chrome.storage.local.remove('testReserve'));
+    let groupText='';
+    page.once('dialog',d=>{groupText=d.message();return d.accept();});
+    await later.click();
+    assert.match(groupText,/4 个网址.*关闭 4 个标签页.*跳过 2 个/);
+    await waitCount(5);
+    await checkProtected();
+    await page.waitForFunction(()=>document.querySelectorAll('.deferred-title').length===4);
+    const saved = await page.evaluate(async()=>(await chrome.storage.local.get('deferred')).deferred);
+    assert.equal(new Set(saved.map(r=>r.id)).size,4);
+    assert.deepEqual(urls(saved),['audio','other','pinned','task-a'].map(name=>origin+name));
+    await reopen.click();
+    await waitCount(9);
+    await group.filter({hasText:/\(4\)/}).waitFor();
+    // 选择同一网址的两个普通副本再保存，已有网址不重复写入，其他关键词和窗口的标签不受影响。
+    await page.evaluate(url=>chrome.tabs.create({url,active:false}),origin+'task-a');
+    await waitCount(10);
+    await action('refresh-open-tabs').click();
+    await search.fill('task-a');
+    await group.filter({hasText:/\(2\)/}).waitFor();
+    page.once('dialog',d=>{groupText=d.message();return d.accept();});
+    await later.click();
+    assert.match(groupText,/匹配项.*1 个网址.*关闭 2 个标签页/);
+    await waitCount(8);
+    assert.equal(await page.locator('.deferred-title').count(),4);
+    assert.ok((await query()).some(t=>t.url===origin+'task-b'));
+    await reopen.click();
+    await waitCount(10);
+    await page.evaluate(async url=>{
+      const tabs=(await chrome.tabs.query({})).filter(t=>t.url===url);
+      await chrome.tabs.remove(tabs[1].id);
+    },origin+'task-a');
+    await waitCount(9);
+    await search.fill('');
+
     // 跨窗口恢复时比对网址的多重集合、原窗口和保护页 ID，不能额外创建受保护页面的副本。
     await scope.selectOption('all');
     await chip('task-c').waitFor();
@@ -166,7 +212,7 @@ const {harness} = require('./harness.cjs');
     await reopen.waitFor({state:'hidden',timeout:12500});
     assert.ok(Date.now()-started>=9000,'批量关闭的重新打开入口应持续约 10 秒');
     assert.deepEqual(h.errors,[]);
-    console.log('PASS 多窗口筛选、原生固定和有声保护、去重、批量关闭、按窗口重新打开、单独关闭、10 秒过期');
+    console.log('PASS 多窗口筛选、原生固定和有声保护、整组稍后看与真实配额不足保护、去重、批量关闭、按窗口重新打开、单独关闭、10 秒过期');
   } finally {
     site.close();
     await h.close();

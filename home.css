@@ -90,7 +90,7 @@ body[data-view="home"] .container>.cloud-notice:not(:empty){padding:8px 14px;bac
   .home-tile[data-color="red"] .home-tile-mark{background:#833844}
 }
 @media(max-height:740px){.my-home{margin-top:4vh}.home-shortcuts{margin-top:3vh}}
-@media(max-height:590px){.my-home{overflow:auto;display:block}.home-shortcuts{margin-top:20px}.home-clock{font-size:50px}}
+@media(max-height:590px){.my-home{overflow:auto;display:block}.home-shortcuts{margin:20px auto 0}.home-clock{font-size:50px}}
 @media(max-width:900px){.workspace-header{gap:6px}.cloud-nav .cloud-button{gap:5px;font-size:13px;padding-inline:9px}}
 @media(max-width:780px){
   body:not([data-view="home"]) .workspace-header{grid-template-columns:1fr 1fr;position:static}
@@ -135,3 +135,69 @@ body[data-view="home"] .container>.cloud-notice:not(:empty){padding:8px 14px;bac
   .my-home:has(.multi-row) .home-clock{font-size:62px}
   .my-home:has(.multi-row) .home-search{margin-top:18px}
 }
+
+/* 时钟本身即开关，仅鼠标悬停或键盘聚焦时提供操作反馈。 */
+.home-clock-switch{display:block;margin-inline:auto;background:none;color:inherit;border:0;padding:0;align-self:center;cursor:pointer;border-radius:18px;font:inherit}
+.home-clock-switch:hover{opacity:.88}
+.home-clock-switch:focus-visible,.home-tile:focus-visible{outline:3px solid var(--primary);outline-offset:4px}
+body[data-view="home"].minimal-home :is(.workspace-header,.cloud-nav,.home-date,.home-search,.home-shortcuts,.cloud-notice){display:none}
+body[data-view="home"].minimal-home .my-home{display:grid;place-content:center;margin:0}
+body[data-view="home"].minimal-home .home-clock{font-size:clamp(96px,17vw,220px)}
+
+/* 候选浮在快捷方式上方，不改变时钟和图标的起始位置。标题、网页地址与来源保持分栏。 */
+.home-search{position:relative;z-index:5}
+.search-results{
+  position:absolute;top:calc(100% + 10px);left:0;right:0;background:var(--card-bg);color:var(--ink);
+  border:1px solid var(--warm-gray);padding:7px;border-radius:18px;box-shadow:0 14px 38px #102c5524;
+  overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scroll-padding:7px
+}
+.search-result{display:flex;align-items:center;cursor:pointer;border-radius:12px;gap:13px;padding:10px 13px;min-height:51px}
+.search-result:hover{background:var(--soft)}
+.search-result[aria-selected=true]{background:var(--blue-soft);color:var(--blue)}
+.result-mark{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:var(--muted);background:var(--soft);font-size:15px;font-weight:630;flex:none}
+.result-name{display:grid;gap:2px;font-size:14px;font-weight:550;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.result-name>span,.result-name small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.result-name small{font-weight:400}
+.result-name small,.result-source{font-size:12px;color:var(--muted)}
+.is-open .result-mark,.is-web .result-mark{color:var(--blue);background:var(--blue-soft);font-size:20px}
+.is-open .result-source{color:var(--blue)}
+.search-result.is-web:not(:first-child){border-top:1px solid var(--warm-gray);margin-top:4px}
+.search-result.is-web .result-name{display:grid}
+@media(max-height:590px){
+  .my-home:has(.search-results:not([hidden])){overflow:visible}
+  .my-home:has(.search-results:not([hidden])) .home-shortcuts{visibility:hidden}
+}
+
+/* 导航文字和图标不随数字宽度抖动。角标位于按钮内部，数字为零时整个标记都会移除。 */
+.cloud-nav .cloud-button{position:relative}
+.cloud-nav .nav-count{
+  position:absolute;top:-3px;right:0;pointer-events:none;min-width:17px;padding:0 4px;
+  font-size:11px;font-weight:650;font-variant-numeric:tabular-nums;line-height:17px;
+  background:#cc354d;color:white;border-radius:12px;box-shadow:0 0 0 2px var(--card-bg)
+}
+.cloud-nav .nav-count.outdated{background:#66748a}
+.cloud-nav button:nth-child(2) .nav-count{background:var(--primary)}
+@media(max-width:1050px){
+  body:not([data-view="home"]) .cloud-nav .cloud-button:has(.nav-count){padding-right:15px}
+  .cloud-nav .nav-count{top:-4px;right:-4px}
+}
+
+/* 可拖动的图标保留原有白底。插入标记指向松开后的最终位置。 */
+.home-tile-mark img{-webkit-user-drag:none;pointer-events:none}
+.home-tile[data-item]{position:relative}
+.home-tile.drag-source{opacity:.44}
+.home-tile:is(.drop-before,.drop-after)::before{content:'';position:absolute;inset-block:4px 12px;width:3px;background:var(--primary);border-radius:4px}
+.home-tile.drop-before::before{left:-7px}
+.home-tile.drop-after::before{right:-7px}
+.shortcut-manager{width:min(640px,94vw)}
+.shortcut-manager .home-manage-row{display:flex;min-width:0}
+.shortcut-manager .home-manage-description{flex:1;gap:5px}
+.shortcut-manager .home-manage-description strong{font-size:14px}
+.shortcut-manager .home-manage-row button{white-space:nowrap;padding:6px 10px}
+.shortcut-manager .home-manage-list{max-height:56dvh;overflow:auto;min-width:0}
+.manage-tip{line-height:1.6}
+.manage-source{font-size:12px;color:var(--blue);background:var(--blue-soft);padding:4px 7px;border-radius:7px}
+.shortcut-manager form{grid-template-columns:minmax(0,1fr)}
+.bookmarks-dialog .library-tools .folder-pin[aria-pressed=true]{color:var(--blue);background:var(--blue-soft)}
+.bookmarks-dialog .library-tools .folder-launch{color:var(--blue);border-color:transparent;background:none}
+.bookmarks-dialog .library-tools .folder-launch:hover:not(:disabled){background:var(--blue-soft)}

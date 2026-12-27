@@ -6,7 +6,7 @@ const net = require('node:net');
 const { spawn } = require('node:child_process');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = path.resolve(__dirname, '..');
-const assets = ['manifest.json', 'index.html', 'app.js', 'background.js', 'dashboard.js', 'home.js', 'home.css', 'appearance.js', 'style.css', 'dashboard.css', 'icons'];
+const assets = ['manifest.json', 'index.html', 'app.js', 'background.js', 'dashboard.js', 'home-store.js', 'home-search.js', 'overview.js', 'home.js', 'home.css', 'appearance.js', 'style.css', 'dashboard.css', 'icons'];
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function harness({ pregrant = true, origins = [], browserArgs = [] } = {}) {

@@ -132,7 +132,7 @@ const {harness}=require('./harness.cjs');
   await p.emulateMedia({colorScheme:'light'});
   await modal.getByRole('button',{name:'关闭收藏夹',exact:true}).click();
   await modal.waitFor({state:'detached'});
-  await p.getByRole('heading',{name:'云端快捷方式',exact:true}).waitFor();
+  await p.getByRole('heading',{name:'快捷方式',exact:true}).waitFor();
   // 保存响应迟到时，连续 ESC 关闭两个弹窗，不能把收藏内容写回已恢复的首页。
   let releasePost,releaseRestore,postStarted,restoreStarted;
   const postGate=new Promise(r=>releasePost=r),restoreGate=new Promise(r=>releaseRestore=r);
@@ -154,7 +154,7 @@ const {harness}=require('./harness.cjs');
   await p.keyboard.press('Escape');await lateEditor.waitFor({state:'detached'});
   await p.keyboard.press('Escape');await modal.waitFor({state:'detached'});await restoreReady;
   releasePost();await p.waitForTimeout(200);releaseRestore();
-  await p.getByRole('heading',{name:'云端快捷方式',exact:true}).waitFor();
+  await p.getByRole('heading',{name:'快捷方式',exact:true}).waitFor();
   assert.equal(await p.getByRole('heading',{name:'云端收藏',exact:true}).count(),0);
   await p.unroute(h.base+'/api/records/bookmarks');await p.unroute(h.base+'/api/records/shortcuts');
   // 远程撤销在收藏弹窗中发生时，弹窗与旧账号列表必须一起清除。

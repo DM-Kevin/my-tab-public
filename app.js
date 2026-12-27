@@ -142,23 +142,28 @@ function extraDashboards() {
    ]
    ---------------------------------------------------------------- */
 
-/**
- * saveTabForLater(tab)
- *
- * Saves a single tab to the "Saved for Later" list in chrome.storage.local.
- * @param {{ url: string, title: string }} tab
- */
-async function saveTabForLater(tab) {
-  const { deferred = [] } = await chrome.storage.local.get('deferred');
-  deferred.push({
-    id:        Date.now().toString(),
-    url:       tab.url,
-    title:     tab.title,
-    savedAt:   new Date().toISOString(),
-    completed: false,
-    dismissed: false,
+// 同一浏览器里的多个工作台可能同时保存、归档或删除。每次在共享锁内重读后一次性写入，
+// 保留旧版的时间戳 ID，新条目使用独立 ID，避免同毫秒保存整组时误勾相邻条目。
+async function editDeferred(change) {
+  return navigator.locks.request('my-tab-deferred', async () => {
+    const { deferred = [] } = await chrome.storage.local.get('deferred');
+    const result = change(deferred);
+    await chrome.storage.local.set({deferred});
+    return result;
   });
-  await chrome.storage.local.set({ deferred });
+}
+async function saveForLater(tabs, unique=false) {
+  return editDeferred(deferred => {
+    const existing = new Set(deferred.filter(t => !t.completed && !t.dismissed).map(t => t.url));
+    let added = 0;
+    for (const {url,title} of tabs) {
+      if (unique && existing.has(url)) continue;
+      deferred.push({id:crypto.randomUUID(),url,title,savedAt:new Date().toISOString(),completed:false,dismissed:false});
+      existing.add(url);
+      added++;
+    }
+    return added;
+  });
 }
 
 /**
@@ -177,35 +182,21 @@ async function getSavedTabs() {
   };
 }
 
-/**
- * checkOffSavedTab(id)
- *
- * Marks a saved tab as completed (checked off). It moves to the archive.
- */
-async function checkOffSavedTab(id) {
-  const { deferred = [] } = await chrome.storage.local.get('deferred');
-  const tab = deferred.find(t => t.id === id);
-  if (tab) {
-    tab.completed = true;
-    tab.completedAt = new Date().toISOString();
-    await chrome.storage.local.set({ deferred });
-  }
+function checkOffSavedTab(id) {
+  return editDeferred(deferred => {
+    const tab = deferred.find(t => t.id === id);
+    if (tab) {
+      tab.completed = true;
+      tab.completedAt = new Date().toISOString();
+    }
+  });
 }
-
-/**
- * dismissSavedTab(id)
- *
- * Marks a saved tab as dismissed (removed from all lists).
- */
-async function dismissSavedTab(id) {
-  const { deferred = [] } = await chrome.storage.local.get('deferred');
-  const tab = deferred.find(t => t.id === id);
-  if (tab) {
-    tab.dismissed = true;
-    await chrome.storage.local.set({ deferred });
-  }
+function dismissSavedTab(id) {
+  return editDeferred(deferred => {
+    const tab = deferred.find(t => t.id === id);
+    if (tab) tab.dismissed = true;
+  });
 }
-
 
 /* ----------------------------------------------------------------
    UI HELPERS
@@ -736,6 +727,11 @@ function renderTabRow(tab, copies, domain) {
   </div>`;
 }
 
+// 批量保存只处理稍后查看可以重新访问的网址，无法重开的页面必须留在浏览器中。
+function savable(tabs) {
+  return batchTargets(tabs).filter(t => safeSavedLink(t.url) !== '#');
+}
+
 function renderDomainCard(group, index) {
   const {domain, tabs} = group;
   const name = domain === '__landing-pages__' ? '网站首页' : (group.label || friendlyDomain(domain) || domain);
@@ -749,6 +745,7 @@ function renderDomainCard(group, index) {
   const unique = [...copies.values()].map(items => items.find(t => !isProtected(t)) || items[0]);
   const extras = batchTargets(tabs, true).length;
   const closable = batchTargets(tabs).length;
+  const later = savable(tabs).length;
   const expanded = expandedTabGroups.has(domain);
   const display = expanded ? unique : unique.slice(0, 8);
   const more = unique.length - 8;
@@ -769,6 +766,7 @@ function renderDomainCard(group, index) {
     </div>
     ${tabs.length > 1 || tabsSearch.value.trim() ? `<div class="actions">
       ${extras ? `<button class="action-btn" data-action="dedup-keep-one" title="每个网址保留一页，所有固定或有声副本均保留">去除 ${extras} 个重复页</button>` : ''}
+      <button class="action-btn" data-action="defer-domain-tabs" title="先保存到稍后查看，再关闭未受保护的标签页" ${later ? '' : 'disabled'}>${tabsSearch.value.trim() ? '匹配项稍后看' : '整组稍后看'}</button>
       <button class="action-btn close-tabs" data-action="close-domain-tabs" data-domain-id="${stableId}" ${closable ? '' : 'disabled'}>${tabsSearch.value.trim() ? '关闭本组匹配项' : '关闭本组'} (${closable})</button>
     </div>` : ''}
   </article>`;
@@ -1124,6 +1122,8 @@ async function handleTabAction(button) {
   // 以当前匹配项的快照决定操作范围。显示数量与确认框数量共用同一个数组。
   let selection;
   const save = action === 'defer-single-tab';
+  const saveGroup = action === 'defer-domain-tabs';
+  let added = 0;
   const deduplicate = action === 'dedup-keep-one';
   if (action === 'close-all-open-tabs') {
     selection = visibleTabGroups.flatMap(g => g.tabs);
@@ -1132,6 +1132,21 @@ async function handleTabAction(button) {
     const skip = selection.length - count;
     const extra = skip ? `将跳过 ${skip} 个固定或有声的标签页。` : '';
     if (!count || !confirm(`确定关闭${scope}中${tabsSearch.value.trim() ? '匹配的' : '列出的'} ${count} 个标签页？${extra}`)) return;
+  } else if (saveGroup && group) {
+    selection = savable(group.tabs);
+    if (!selection.length) return;
+    const total = new Set(selection.map(tab => tab.url)).size;
+    const skipped = group.tabs.length - selection.length;
+    const label = tabsSearch.value.trim() ? '本组匹配项' : '本组';
+    const warning = skipped ? '跳过 '+skipped+' 个固定、有声或无法重新打开的标签页。' : '';
+    if (!confirm('将'+label+'的 '+total+' 个网址保存到稍后查看，并关闭 '+selection.length+' 个标签页？已有网址不重复添加。'+warning)) return;
+    // 必须等存储确认后再关闭。即使磁盘或配额不足，也不让用户丢失尚未收好的页面。
+    try {
+      added = await saveForLater(selection.map(t => ({url:t.url,title:tabLabel(t,group.domain)})),true);
+    } catch {
+      showToast('保存失败，未关闭任何标签页');
+      return;
+    }
   } else if ((action === 'close-domain-tabs' || deduplicate) && group) {
     selection = group.tabs;
   } else {
@@ -1140,7 +1155,7 @@ async function handleTabAction(button) {
     if (!tab) return;
     if (action === 'focus-tab') return focusTab(tab);
     if (!save && action !== 'close-single-tab') return;
-    if (save) await saveTabForLater({url:tab.url,title:tabLabel(tab,group.domain)});
+    if (save) await saveForLater([{url:tab.url,title:tabLabel(tab,group.domain)}]);
     selection = [tab];
   }
 
@@ -1149,7 +1164,8 @@ async function handleTabAction(button) {
   const removed = await closeTabSnapshot(selection, { single, deduplicate });
   const closed = removed.length;
   if (closed && !save) {
-    offerReopen(removed, deduplicate ? `已去除 ${closed} 个重复页` : `已关闭 ${closed} 个标签页`);
+    const note = saveGroup ? '稍后查看新增 '+added+' 项 · 已关闭 '+closed+' 页' : '';
+    offerReopen(removed, note || (deduplicate ? `已去除 ${closed} 个重复页` : `已关闭 ${closed} 个标签页`));
     playCloseSound();
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const rect = button.getBoundingClientRect();
@@ -1158,7 +1174,7 @@ async function handleTabAction(button) {
   }
   await renderDashboard();
   if (save) showToast(closed ? '已保存到稍后查看并关闭' : '已保存，原标签页已变化');
-  else if (!closed) showToast('标签页已变化，列表已更新');
+  else if (!closed) showToast(saveGroup ? '已保存，原标签页已变化' : '标签页已变化，列表已更新');
 }
 
 // 同一个按钮在异步操作期间禁用，防止连点时重复保存和关闭。
@@ -1217,3 +1233,10 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && document.body.dataset.view === 'tabs') renderDashboard();
 });
 renderDashboard();
+
+// 另一张工作台中进行的保存或归档只更新右栏，不影响当前搜索、窗口范围和展开状态。
+chrome.storage.onChanged.addListener((changes,area) => {
+  if (area === 'local' && changes.deferred && !document.hidden && document.body.dataset.view === 'tabs') {
+    renderDeferredColumn();
+  }
+});

@@ -14,7 +14,7 @@ const {harness} = require('./harness.cjs');
     await nav(a.page,'收藏夹').click();
     await a.page.getByLabel('搜索本机书签').waitFor();
     await nav(a.page,'关闭收藏夹').click();
-    await a.page.getByRole('heading',{name:'云端快捷方式'}).waitFor();
+    await a.page.getByRole('heading',{name:'快捷方式'}).waitFor();
     await h.login(a.page);
     await h.login(b.page);
     await nav(a.page,'首页').click();

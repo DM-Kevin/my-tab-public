@@ -66,7 +66,11 @@
     closeServerMenus(false,e.target.closest('.server-menu summary')?.parentElement);
   });
   document.getElementById('homeBrand').addEventListener('click',()=>switchView('home'));
+  const overview=window.createMyTabOverview({
+    buttons,session:()=>({...conn}),api,dueDays,serverStaleSeconds,serverRefreshSeconds
+  });
   const home=window.createMyTabHome({button,link,dialog,field,api,refresh:()=>load('shortcuts'),navigate:switchView,
+    openBookmarks,account:()=>conn.token ? conn.url+':'+conn.username : '',cloudBooks:overview.cloudBooks,
     report:error=>message(error.message)});
   root.insertBefore(home.section,baseNotice);
 
@@ -76,7 +80,7 @@
     return navigator.locks.request('tab-out-cloud-session',async()=>{
       const state=await local.get(null),current=state.cloudConnection||{};
       if(current.token!==session.token||current.url!==session.url)return false;
-      conn={};rows=[];offline=false;loadGeneration++;panel.replaceChildren();
+      conn={};rows=[];offline=false;loadGeneration++;panel.replaceChildren();home.reset();overview.reset();
       document.querySelectorAll('dialog').forEach(d=>d.close());
       await local.remove(Object.keys(state).filter(k=>k==='cloudConnection'||k.startsWith('cloudCache:')));
       return true;
@@ -172,14 +176,15 @@
     if(d){d.close();d.remove();}
     return previous;
   }
-  async function openBookmarks(){
+  async function openBookmarks(entry){
     if(bookmarkDialog){bookmarkDialog.focus();return;}
     // 收藏浏览使用独立弹窗；底下仍保留打开前的模块，关闭后恢复该模块与筛选条件。
     bookmarkReturnView=view;const d=$('dialog',undefined,'cloud-dialog bookmarks-dialog');
     d.setAttribute('aria-label','收藏夹');bookmarkDialog=d;
     // 搜索条件和勾选仅在这次打开的弹窗内保留，关闭后重新从本机的全部书签开始。
-    filters.bookmarks={q:'',folder:''};
-    filters.localBookmarks={q:'',folder:'',selected:new Set()};
+    // 常规入口默认本机全部书签。固定入口直接定位到原来源和目录，不先闪现其他书签。
+    filters.bookmarks={q:'',folder:entry?.source==='cloud' ? entry.folder : ''};
+    filters.localBookmarks={q:'',folder:entry?.source==='local' ? entry.folder : '',selected:new Set()};
     const header=$('div',undefined,'bookmarks-header'),sources=$('div',undefined,'library-sources');
     sources.setAttribute('role','group');sources.setAttribute('aria-label','收藏来源');
     const device=button('本机书签',()=>{if(bookmarkSource!=='local')return showLocalBookmarks();});
@@ -219,7 +224,7 @@
       if(bookmarkDialog!==d)return;
       const previous=restoreBookmarkPage();switchView(previous);
     });
-    d.showModal();await switchView('bookmarks');
+    d.showModal();await switchView('bookmarks',entry?.source);
   }
   function setBookmarkSource(source){
     bookmarkSource=source;
@@ -476,7 +481,53 @@
       btn.append(glyph('folder'),$('span',folder.name),$('small',String(folder.count)));
       dirs.append(btn);buttonsById.set(folder.id,btn);
     }
-    if(!buttonsById.has(state.folder))state.folder='';
+    if(!buttonsById.has(state.folder)){
+      // 固定目录被移除后，不可把“打开本组”错误地作用到全部书签。
+      state.folder='';
+      message('原文件夹已不存在。可在首页的管理快捷方式中取消固定。');
+    }
+    const source=localSource?'local':'cloud';
+    let addresses=[];
+    const pin=button('',async()=>{
+      const folder=state.folder;
+      if(!folder||pin.disabled)return;
+      pin.disabled=true;
+      const keep=!home.hasFolder(source,folder);
+      try{
+        await home.setFolder(source,folder,keep);
+        if(pin.isConnected && state.folder===folder){
+          drawPin();
+          message(keep?'已固定到本机首页':'已从首页取消固定');
+        }
+      }finally{pin.disabled=false;}
+    });
+    function drawPin(){
+      pin.hidden=!state.folder;
+      const fixed=home.hasFolder(source,state.folder);
+      pin.textContent=fixed?'取消固定':'固定到首页';
+      pin.setAttribute('aria-pressed',String(fixed));
+      pin.title='只调整这台电脑的首页，不修改收藏夹内容';
+    }
+    const launch=button('',async()=>{
+      const urls=addresses.slice();
+      if(!urls.length||launch.disabled)return;
+      if(urls.length>10&&!confirm('将在后台打开 '+urls.length+' 个网址，继续吗？'))return;
+      launch.disabled=true;
+      let opened=0;
+      // 不把书签程序、内部页面和带登录信息的链接交给批量操作。逐个创建以保持原顺序。
+      for(const url of urls){
+        if(!launch.isConnected)break;
+        try{await chrome.tabs.create({url,active:false});opened++;}catch{}
+      }
+      if(launch.isConnected){
+        launch.disabled=!addresses.length;
+        message('已在后台打开 '+opened+' 个网址'+(opened===urls.length?'':'，其余网址未打开'));
+      }
+    });
+    launch.title='只打开当前目录下匹配的网页，重复网址只打开一次';
+    pin.classList.add('folder-pin');
+    launch.classList.add('folder-launch');
+    tools.append(pin,launch);
     const active=()=>buttonsById.get(state.folder);
     function draw(){
       state.q=search.value;
@@ -493,6 +544,18 @@
         return (!state.folder||(localSource?data.folderId:data.folder)===state.folder)
           &&(!q||[data.name,data.url,data.folder].some(value=>value?.toLowerCase().includes(q)));
       });
+      drawPin();
+      const urls=new Set();
+      if(state.folder)for(const item of matches){
+        try{
+          const u=new URL((localSource?item:item.data).url);
+          if(['http:','https:'].includes(u.protocol)&&!u.username&&!u.password)urls.add(u.href);
+        }catch{}
+      }
+      addresses=[...urls];
+      launch.hidden=!state.folder;
+      launch.disabled=!addresses.length;
+      launch.textContent=(q?'打开匹配项':'打开本组')+' ('+addresses.length+')';
       count.textContent=(q?'匹配 ':'')+matches.length+' 项';
       list.replaceChildren();list.scrollTop=0;
       render(matches,list);
@@ -786,7 +849,7 @@
       const result=await api('/import','POST',data);message(`导入完成，新增 ${result.added} 项，跳过 ${result.skipped} 项；原数据已在后台留存备份`);
     }));
   }
-  async function switchView(next){
+  async function switchView(next,source){
     if(next==='bookmarks'&&!bookmarkDialog)return openBookmarks();
     if(next!=='bookmarks'&&bookmarkDialog)restoreBookmarkPage();
     loadGeneration++;view=next;offline=false;
@@ -815,8 +878,9 @@
     }
     if(view==='home'){
       home.render([],{connected:!!conn.token,loading:!!conn.token});
+      overview.refresh();
       if(conn.token)await load('shortcuts');
-    }else if(view==='settings')settings();else if(view==='bookmarks')await showLocalBookmarks();else if(view!=='tabs')await load(view);
+    }else if(view==='settings')settings();else if(view==='bookmarks')await (source==='cloud'?load('bookmarks'):showLocalBookmarks());else if(view!=='tabs')await load(view);
   }
   // 打开服务器页或手动刷新仍可读取已有快照，定时与聚焦刷新共用一小时间隔。
   const refreshOpenList=()=>{
@@ -827,7 +891,7 @@
     if(serverDue||view==='subscriptions'||(view==='bookmarks'&&bookmarkSource==='cloud'))load(view);
   };
   setInterval(refreshOpenList,60000);
-  chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&changes.cloudConnection){conn=changes.cloudConnection.newValue||{};rows=[];offline=false;const next=bookmarkDialog?restoreBookmarkPage():view;document.querySelectorAll('dialog').forEach(d=>d.close());loadGeneration++;switchView(next);}});
+  chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&changes.cloudConnection){conn=changes.cloudConnection.newValue||{};home.reset();overview.reset();rows=[];offline=false;const next=bookmarkDialog?restoreBookmarkPage():view;document.querySelectorAll('dialog').forEach(d=>d.close());loadGeneration++;switchView(next);}});
   window.addEventListener('focus',refreshOpenList);
   // 聚焦或定时同步其他设备的更新，避开正在进行的图标操作。
   const refreshHome=()=>{
